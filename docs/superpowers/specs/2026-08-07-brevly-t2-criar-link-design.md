@@ -29,7 +29,7 @@ Placeholder do Figma é `www.exemplo.com.br` (sem protocolo). Regra aplicada no 
 ## 3. Server (TDD)
 
 ### Arquivos novos
-- `server/src/lib/slug.ts` — `generateSlug()` (6 chars `[a-z0-9]`) + `generateUniqueSlug(db)` com retry em colisão.
+- `server/src/lib/slug.ts` — `generateSlug()` (6 chars `[a-z0-9]`) + `insertLinkWithRetry(db, originalUrl)` (insert real com retry em colisão `23505`).
 - `server/src/lib/validation.ts` — `originalUrlSchema` (normalização + zod).
 - `server/src/routes/links.ts` — plugin Fastify com `POST /links`.
 

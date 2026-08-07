@@ -41,7 +41,7 @@
 - Create: `server/src/lib/slug.ts`
 - Test: `server/src/lib/slug.test.ts`
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 Create `server/src/lib/slug.test.ts`:
 
@@ -97,12 +97,12 @@ describe("insertLinkWithRetry", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `npm test -- src/lib/slug.test.ts` (workdir `server/`)
 Expected: FAIL — module `./slug.js` not found.
 
-- [ ] **Step 3: Implement slug generator**
+- [x] **Step 3: Implement slug generator**
 
 Create `server/src/lib/slug.ts`:
 
@@ -145,12 +145,12 @@ export async function insertLinkWithRetry(
 
 > Nota: o retry envolve o insert real — se a constraint unique `23505` disparar, gera um novo slug e tenta de novo (máx. 5).
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `npm test -- src/lib/slug.test.ts` (workdir `server/`)
 Expected: PASS (4 tests).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add server/src/lib/slug.ts server/src/lib/slug.test.ts
@@ -165,7 +165,7 @@ git commit -m "feat(server): slug generator with collision retry"
 - Create: `server/src/lib/validation.ts`
 - Test: `server/src/lib/validation.test.ts`
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 Create `server/src/lib/validation.test.ts`:
 
@@ -196,12 +196,12 @@ describe("originalUrlSchema", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `npm test -- src/lib/validation.test.ts` (workdir `server/`)
 Expected: FAIL — module `./validation.js` not found.
 
-- [ ] **Step 3: Implement validation schema**
+- [x] **Step 3: Implement validation schema**
 
 Create `server/src/lib/validation.ts`:
 
@@ -221,12 +221,12 @@ export const originalUrlSchema = z
   .pipe(z.url({ protocol: /^https?$/ }));
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `npm test -- src/lib/validation.test.ts` (workdir `server/`)
 Expected: PASS (5 tests).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add server/src/lib/validation.ts server/src/lib/validation.test.ts
@@ -244,7 +244,7 @@ git commit -m "feat(server): original url validation schema"
 - Modify: `server/src/server.ts`
 - Modify: `server/vitest.config.ts` (globalSetup para migrations)
 
-- [ ] **Step 1: Write failing integration test**
+- [x] **Step 1: Write failing integration test**
 
 Crie `server/src/test/setup-integration.ts` (rodado como globalSetup, tolerante — roda migrations só se `DATABASE_URL_TEST` existir):
 
@@ -350,12 +350,12 @@ describe("POST /links (integration)", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `DATABASE_URL_TEST="postgres://brevly:brevly@localhost:5433/brevly_test" npm test -- src/routes/links.integration.test.ts` (workdir `server/`)
 Expected: FAIL — `buildApp` não aceita `{ db }` / rota não existe.
 
-- [ ] **Step 3: Configure globalSetup no vitest**
+- [x] **Step 3: Configure globalSetup no vitest**
 
 Modify `server/vitest.config.ts`:
 
@@ -371,7 +371,7 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 4: Implement route plugin**
+- [x] **Step 4: Implement route plugin**
 
 Create `server/src/routes/links.ts`:
 
@@ -403,7 +403,7 @@ export function linksRoutes(app: FastifyInstance, opts: { db: Db }): void {
 
 > Nota: `insertLinkWithRetry` faz o insert real com retry em colisão da constraint unique — não há placeholder.
 
-- [ ] **Step 5: Wire app.ts e server.ts**
+- [x] **Step 5: Wire app.ts e server.ts**
 
 Modify `server/src/app.ts`:
 
@@ -458,7 +458,7 @@ app.listen({ port: PORT, host: "0.0.0.0" }, (err) => {
 
 > Nota: os testes base (`app.test.ts`) não passam `db` e não tocam o banco (health/CORS não usam db). Para que continuem passando sem Postgres, `buildApp` só cria a conexão quando chamado — a conexão é lazy (postgres-js conecta no primeiro uso). Confirmar que `createDb` sem `.sql.end()` não trava o processo nos testes de health (a conexão nunca é usada).
 
-- [ ] **Step 6: Run integration + base tests**
+- [x] **Step 6: Run integration + base tests**
 
 Run (workdir `server/`):
 ```
@@ -470,12 +470,12 @@ Expected: PASS (4 integration tests).
 Run: `npm test`
 Expected: PASS (health + schema + slug + validation + integration).
 
-- [ ] **Step 7: Typecheck**
+- [x] **Step 7: Typecheck**
 
 Run: `npm run typecheck` (workdir `server/`)
 Expected: no errors.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add server/src/app.ts server/src/server.ts server/src/routes server/src/test server/vitest.config.ts
@@ -491,7 +491,7 @@ git commit -m "feat(server): POST /links route with unique slug"
 - Create: `web/src/lib/api.ts`
 - Test: `web/src/lib/api.test.ts`
 
-- [ ] **Step 1: Write failing api client test**
+- [x] **Step 1: Write failing api client test**
 
 Create `web/src/lib/api.test.ts`:
 
@@ -528,12 +528,12 @@ describe("createLink", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `npm test -- src/lib/api.test.ts` (workdir `web/`)
 Expected: FAIL — module `./api` not found.
 
-- [ ] **Step 3: Implement api client + validation**
+- [x] **Step 3: Implement api client + validation**
 
 Create `web/src/lib/validation.ts`:
 
@@ -587,12 +587,12 @@ export async function createLink(originalUrl: string): Promise<CreateLinkRespons
 }
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `npm test -- src/lib/api.test.ts` (workdir `web/`)
 Expected: PASS (2 tests).
 
-- [ ] **Step 5: Typecheck + commit**
+- [x] **Step 5: Typecheck + commit**
 
 Run: `npm run typecheck` (workdir `web/`)
 Expected: no errors.
@@ -609,7 +609,7 @@ git commit -m "feat(web): api client and validation schema"
 **Files:**
 - Create: `web/src/hooks/useCreateLink.ts`
 
-- [ ] **Step 1: Implement hook**
+- [x] **Step 1: Implement hook**
 
 Create `web/src/hooks/useCreateLink.ts`:
 
@@ -624,12 +624,12 @@ export function useCreateLink() {
 }
 ```
 
-- [ ] **Step 2: Typecheck**
+- [x] **Step 2: Typecheck**
 
 Run: `npm run typecheck` (workdir `web/`)
 Expected: no errors.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add web/src/hooks/useCreateLink.ts
@@ -644,7 +644,7 @@ git commit -m "feat(web): useCreateLink mutation hook"
 - Create: `web/src/components/NewLinkForm.tsx`
 - Test: `web/src/components/NewLinkForm.test.tsx`
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 Create `web/src/components/NewLinkForm.test.tsx`:
 
@@ -716,12 +716,12 @@ describe("NewLinkForm", () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `npm test -- src/components/NewLinkForm.test.tsx` (workdir `web/`)
 Expected: FAIL — component not found.
 
-- [ ] **Step 3: Implement NewLinkForm**
+- [x] **Step 3: Implement NewLinkForm**
 
 Create `web/src/components/NewLinkForm.tsx`:
 
@@ -779,12 +779,12 @@ export function NewLinkForm() {
 
 > Nota: o botão exibe "Salvar link" (o texto exato do Figma pode ser "SALVAR LINK" — mantido em label maiúsculo via `uppercase` no CSS se necessário; por ora o texto real é "Salvar link"). O design doc usa "SALVAR LINK"; para fidelidade, adicionar `uppercase tracking-wide` ao botão? Não — Button primário do design é texto normal. Manter "Salvar link".
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `npm test -- src/components/NewLinkForm.test.tsx` (workdir `web/`)
 Expected: PASS (4 tests).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add web/src/components/NewLinkForm.tsx web/src/components/NewLinkForm.test.tsx
@@ -801,7 +801,7 @@ git commit -m "feat(web): new link form with loading/error/success states"
 - Modify: `web/src/App.tsx`
 - Test: `web/src/App.test.tsx` (update)
 
-- [ ] **Step 1: Create Home page**
+- [x] **Step 1: Create Home page**
 
 Create `web/src/pages/Home.tsx`:
 
@@ -819,7 +819,7 @@ export function Home() {
 }
 ```
 
-- [ ] **Step 2: Wire main.tsx com QueryClientProvider**
+- [x] **Step 2: Wire main.tsx com QueryClientProvider**
 
 Modify `web/src/main.tsx`:
 
@@ -841,7 +841,7 @@ createRoot(document.getElementById("root")!).render(
 );
 ```
 
-- [ ] **Step 3: Update App.tsx**
+- [x] **Step 3: Update App.tsx**
 
 Modify `web/src/App.tsx`:
 
@@ -853,7 +853,7 @@ export function App() {
 }
 ```
 
-- [ ] **Step 4: Update App.test.tsx**
+- [x] **Step 4: Update App.test.tsx**
 
 Modify `web/src/App.test.tsx`:
 
@@ -877,14 +877,14 @@ describe("App", () => {
 });
 ```
 
-- [ ] **Step 5: Run web tests + typecheck + build**
+- [x] **Step 5: Run web tests + typecheck + build**
 
 Run (workdir `web/`):
 - `npm test` — Expected: PASS (Logo, ui components, NewLinkForm, App, api)
 - `npm run typecheck` — Expected: no errors
 - `npm run build` — Expected: builds
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add web/src/pages web/src/main.tsx web/src/App.tsx web/src/App.test.tsx
@@ -895,7 +895,7 @@ git commit -m "feat(web): home page with new link form"
 
 ### Task 8: Final verification + CI
 
-- [ ] **Step 1: Server full checks**
+- [x] **Step 1: Server full checks**
 
 Run (workdir `server/`):
 - `npm test`
@@ -904,7 +904,7 @@ Run (workdir `server/`):
 
 Expected: all pass.
 
-- [ ] **Step 2: Web full checks**
+- [x] **Step 2: Web full checks**
 
 Run (workdir `web/`):
 - `npm test`
@@ -913,7 +913,7 @@ Run (workdir `web/`):
 
 Expected: all pass.
 
-- [ ] **Step 3: CI — adicionar serviço postgres para integração**
+- [x] **Step 3: CI — adicionar serviço postgres para integração**
 
 Modify `.github/workflows/ci.yml` — job `server` adiciona `services` e variável de teste:
 
@@ -953,7 +953,7 @@ Modify `.github/workflows/ci.yml` — job `server` adiciona `services` e variáv
 
 > Observação: o job `server` do CI executa `npm test` que agora inclui testes de integração; o serviço postgres fornece o banco de teste. O globalSetup roda as migrations automaticamente.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add .github/workflows/ci.yml
