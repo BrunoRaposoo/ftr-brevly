@@ -4,5 +4,6 @@ export default defineConfig({
   test: {
     environment: "node",
     exclude: ["dist/**", "node_modules/**"],
+    globalSetup: ["./src/test/setup-integration.ts"],
   },
 });
