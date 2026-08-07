@@ -6,6 +6,6 @@ export default defineConfig({
   out: "./drizzle",
   dialect: "postgresql",
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? "postgres://brevly:brevly@localhost:5432/brevly",
+    url: process.env.DATABASE_URL ?? "postgres://brevly:brevly@localhost:5435/brevly",
   },
 });

@@ -8,5 +8,3 @@ export function createDb(connectionString: string): { db: Db; sql: postgres.Sql 
   const sql = postgres(connectionString);
   return { db: drizzle(sql, { schema }), sql };
 }
-
-export const schema_ = schema;
