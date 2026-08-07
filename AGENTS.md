@@ -25,7 +25,7 @@ Encurtador de URL FullStack (web + server). Figma: `2Pg7oeBsn17iz0Q1aK0E4q`.
 - `npm run build` — build de produção
 
 ### Postgres
-- `docker compose up -d` — sobe postgres (dev 5432, teste 5433)
+- `docker compose up -d` — sobe postgres (dev 5435, teste 5433)
 - `docker compose down` — derruba
 
 ## Workflow por task
