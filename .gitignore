@@ -21,3 +21,6 @@ npm-debug.log*
 
 # Test artifacts
 coverage/
+
+# Git worktrees
+.worktrees/
