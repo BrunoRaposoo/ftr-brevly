@@ -8,6 +8,22 @@ export interface CreateLinkResponse {
   createdAt: string;
 }
 
+export interface LinkItem {
+  id: string;
+  originalUrl: string;
+  shortUrl: string;
+  accessCount: number;
+  createdAt: string;
+}
+
+export interface ListLinksResponse {
+  data: LinkItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
 export async function createLink(originalUrl: string): Promise<CreateLinkResponse> {
   const res = await fetch(`${BACKEND_URL}/links`, {
     method: "POST",
@@ -16,6 +32,14 @@ export async function createLink(originalUrl: string): Promise<CreateLinkRespons
   });
   if (!res.ok) {
     throw new Error("Falha ao criar link");
+  }
+  return res.json();
+}
+
+export async function listLinks(page = 1, pageSize = 10): Promise<ListLinksResponse> {
+  const res = await fetch(`${BACKEND_URL}/links?page=${page}&pageSize=${pageSize}`);
+  if (!res.ok) {
+    throw new Error("Falha ao carregar links");
   }
   return res.json();
 }
