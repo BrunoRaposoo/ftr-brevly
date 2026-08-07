@@ -11,7 +11,7 @@ export const newLinkSchema = z.object({
     .string()
     .trim()
     .transform(normalizeUrl)
-    .pipe(z.url({ protocol: /^https?$/ }))
+    .pipe(z.url({ protocol: /^https?$/, message: "URL inválida" }))
     .transform((url) => url.replace(/\/$/, "")),
 });
 
