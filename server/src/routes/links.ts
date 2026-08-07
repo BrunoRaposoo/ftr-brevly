@@ -1,9 +1,21 @@
 import { type FastifyInstance } from "fastify";
+import { count, desc } from "drizzle-orm";
 import { type Db } from "../db/client.js";
+import { links } from "../db/schema.js";
 import { insertLinkWithRetry } from "../lib/slug.js";
 import { originalUrlSchema } from "../lib/validation.js";
 
 const FRONTEND_URL = process.env.VITE_FRONTEND_URL ?? "http://localhost:5173";
+
+function toLinkResponse(row: typeof links.$inferSelect) {
+  return {
+    id: row.id,
+    originalUrl: row.originalUrl,
+    shortUrl: `${FRONTEND_URL}/${row.shortUrl}`,
+    accessCount: row.accessCount,
+    createdAt: row.createdAt,
+  };
+}
 
 export function linksRoutes(app: FastifyInstance, opts: { db: Db }): void {
   app.post("/links", async (request, reply) => {
@@ -12,12 +24,29 @@ export function linksRoutes(app: FastifyInstance, opts: { db: Db }): void {
       return reply.status(400).send({ error: "URL inválida" });
     }
     const row = await insertLinkWithRetry(opts.db, parsed.data);
-    return reply.status(201).send({
-      id: row.id,
-      originalUrl: row.originalUrl,
-      shortUrl: `${FRONTEND_URL}/${row.shortUrl}`,
-      accessCount: row.accessCount,
-      createdAt: row.createdAt,
-    });
+    return reply.status(201).send(toLinkResponse(row));
+  });
+
+  app.get("/links", async (request) => {
+    const query = request.query as { page?: string; pageSize?: string };
+    const page = Math.max(1, Number(query.page) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(query.pageSize) || 10));
+
+    const [row] = await opts.db.select({ value: count() }).from(links);
+    const total = Number(row.value);
+    const rows = await opts.db
+      .select()
+      .from(links)
+      .orderBy(desc(links.createdAt))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize);
+
+    return {
+      data: rows.map(toLinkResponse),
+      total,
+      page,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
+    };
   });
 }
