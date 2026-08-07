@@ -29,8 +29,8 @@ export function linksRoutes(app: FastifyInstance, opts: { db: Db }): void {
 
   app.get("/links", async (request) => {
     const query = request.query as { page?: string; pageSize?: string };
-    const page = Math.max(1, Number(query.page) || 1);
-    const pageSize = Math.min(100, Math.max(1, Number(query.pageSize) || 10));
+    const page = Math.max(1, Math.trunc(Number(query.page)) || 1);
+    const pageSize = Math.min(100, Math.max(1, Math.trunc(Number(query.pageSize)) || 10));
 
     const [row] = await opts.db.select({ value: count() }).from(links);
     const total = Number(row.value);

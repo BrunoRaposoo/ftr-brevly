@@ -122,4 +122,18 @@ describe("GET /links (integration)", () => {
     const slugs = res.json().data.map((d: { shortUrl: string }) => d.shortUrl.split("/").pop());
     expect(slugs).toEqual(["cccccc", "bbbbbb", "aaaaaa"]);
   });
+
+  it("clamps page and pageSize bounds", async () => {
+    const clamped = await app.inject({ method: "GET", url: "/links?page=0&pageSize=0" });
+    expect(clamped.statusCode).toBe(200);
+    expect(clamped.json()).toMatchObject({ page: 1, pageSize: 10 });
+
+    const capped = await app.inject({ method: "GET", url: "/links?pageSize=1000" });
+    expect(capped.statusCode).toBe(200);
+    expect(capped.json()).toMatchObject({ pageSize: 100 });
+
+    const fractional = await app.inject({ method: "GET", url: "/links?page=2.25&pageSize=1.5" });
+    expect(fractional.statusCode).toBe(200);
+    expect(fractional.json()).toMatchObject({ page: 2, pageSize: 1 });
+  });
 });
