@@ -14,6 +14,13 @@ describe("Input", () => {
     expect(screen.getByRole("textbox").className).toContain("border-error");
   });
 
+  it("applies error color to label instead of muted", () => {
+    render(<Input label="URL original" error="URL inválida" />);
+    const label = screen.getByLabelText(/URL original/i).parentElement?.querySelector("label");
+    expect(label?.className).toContain("text-error");
+    expect(label?.className).not.toContain("text-foreground-muted");
+  });
+
   it("passes placeholder", () => {
     render(<Input label="URL" placeholder="Cole sua URL aqui" />);
     expect(screen.getByPlaceholderText(/cole sua url aqui/i)).toBeInTheDocument();

@@ -15,7 +15,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <div className="flex flex-col gap-2">
       <label
         htmlFor={id}
-        className={cn("text-[10px] text-foreground-muted", error && "text-error")}
+        className={cn("text-[10px]", error ? "text-error" : "text-foreground-muted")}
       >
         {label}
       </label>
