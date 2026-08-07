@@ -1,0 +1,27 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { buildApp } from "./app.js";
+
+describe("GET /health", () => {
+  afterEach(() => {
+    vi.resetModules();
+  });
+
+  it("returns 200 with status ok", async () => {
+    const app = buildApp();
+    const res = await app.inject({ method: "GET", url: "/health" });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ status: "ok" });
+    await app.close();
+  });
+
+  it("enables CORS for the frontend origin", async () => {
+    const app = buildApp();
+    const res = await app.inject({
+      method: "OPTIONS",
+      url: "/health",
+      headers: { origin: "http://localhost:5173", "access-control-request-method": "GET" },
+    });
+    expect(res.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
+    await app.close();
+  });
+});
