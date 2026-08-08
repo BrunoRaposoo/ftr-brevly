@@ -48,7 +48,7 @@ git checkout -b feat/t3-listar-links
 
 **Files:** Modify `server/src/routes/links.ts`, `server/src/routes/links.integration.test.ts`
 
-- [ ] **Step 1: Escrever testes de integração (falham)**
+- [x] **Step 1: Escrever testes de integração (falham)**
 
 Adicione este describe ao final de `server/src/routes/links.integration.test.ts`:
 
@@ -99,7 +99,7 @@ describe("GET /links (integration)", () => {
 });
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 ```bash
 docker compose up -d postgres-test
@@ -107,7 +107,7 @@ DATABASE_URL_TEST="postgres://brevly:brevly@localhost:5433/brevly_test" npm test
 ```
 Expected: FAIL — `GET /links` devolve 404.
 
-- [ ] **Step 3: Implementar rota**
+- [x] **Step 3: Implementar rota**
 
 Modify `server/src/routes/links.ts` (arquivo completo):
 
@@ -168,17 +168,17 @@ export function linksRoutes(app: FastifyInstance, opts: { db: Db }): void {
 
 > Nota: `count()` no postgres-js retorna bigint como string; `Number()` garante `total` numérico.
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `npm test -- src/routes/links.integration.test.ts` (workdir `server/`)
 Expected: PASS (8 tests — 4 POST + 4 GET).
 
-- [ ] **Step 5: Typecheck**
+- [x] **Step 5: Typecheck**
 
 Run: `npm run typecheck` (workdir `server/`)
 Expected: no errors.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add server/src/routes/links.ts server/src/routes/links.integration.test.ts
@@ -191,7 +191,7 @@ git commit -m "feat(server): paginated GET /links"
 
 **Files:** Modify `web/src/lib/api.ts`, `web/src/lib/api.test.ts`
 
-- [ ] **Step 1: Escrever testes (falham)**
+- [x] **Step 1: Escrever testes (falham)**
 
 Adicione ao final de `web/src/lib/api.test.ts`:
 
@@ -225,12 +225,12 @@ describe("listLinks", () => {
 
 Atualize o import: `import { createLink, listLinks } from "./api";`
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `npm test -- src/lib/api.test.ts` (workdir `web/`)
 Expected: FAIL — `listLinks` não exportado.
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Modify `web/src/lib/api.ts`:
 
@@ -282,12 +282,12 @@ export async function listLinks(page = 1, pageSize = 10): Promise<ListLinksRespo
 }
 ```
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `npm test -- src/lib/api.test.ts` (workdir `web/`)
 Expected: PASS (4 tests).
 
-- [ ] **Step 5: Typecheck + commit**
+- [x] **Step 5: Typecheck + commit**
 
 ```bash
 npm run typecheck
@@ -301,7 +301,7 @@ git commit -m "feat(web): listLinks api client"
 
 **Files:** Create `web/src/hooks/useLinks.ts`, `web/src/hooks/useLinks.test.tsx`
 
-- [ ] **Step 1: Escrever teste (falha)**
+- [x] **Step 1: Escrever teste (falha)**
 
 Create `web/src/hooks/useLinks.test.tsx`:
 
@@ -348,12 +348,12 @@ describe("useLinks", () => {
 });
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `npm test -- src/hooks/useLinks.test.tsx` (workdir `web/`)
 Expected: FAIL — module `./useLinks` not found.
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Create `web/src/hooks/useLinks.ts`:
 
@@ -372,12 +372,12 @@ export function useLinks(pageSize = 4) {
 }
 ```
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `npm test -- src/hooks/useLinks.test.tsx` (workdir `web/`)
 Expected: PASS.
 
-- [ ] **Step 5: Typecheck + commit**
+- [x] **Step 5: Typecheck + commit**
 
 ```bash
 npm run typecheck
@@ -391,7 +391,7 @@ git commit -m "feat(web): useLinks infinite query hook"
 
 **Files:** Modify `web/src/hooks/useCreateLink.ts`; Create `web/src/hooks/useCreateLink.test.tsx`
 
-- [ ] **Step 1: Escrever teste (falha)**
+- [x] **Step 1: Escrever teste (falha)**
 
 Create `web/src/hooks/useCreateLink.test.tsx`:
 
@@ -434,12 +434,12 @@ describe("useCreateLink", () => {
 });
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `npm test -- src/hooks/useCreateLink.test.tsx` (workdir `web/`)
 Expected: FAIL — `invalidateQueries` não chamado.
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Modify `web/src/hooks/useCreateLink.ts`:
 
@@ -458,12 +458,12 @@ export function useCreateLink() {
 }
 ```
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `npm test -- src/hooks/useCreateLink.test.tsx` (workdir `web/`) + `npm test -- src/components/NewLinkForm.test.tsx` (regressão)
 Expected: PASS em ambos.
 
-- [ ] **Step 5: Typecheck + commit**
+- [x] **Step 5: Typecheck + commit**
 
 ```bash
 npm run typecheck
@@ -477,7 +477,7 @@ git commit -m "feat(web): invalidate links query after create"
 
 **Files:** Create `web/src/components/ui/Spinner.tsx` + `.test.tsx`; Create `web/src/components/EmptyState.tsx` + `.test.tsx`
 
-- [ ] **Step 1: Escrever testes (falham)**
+- [x] **Step 1: Escrever testes (falham)**
 
 Create `web/src/components/ui/Spinner.test.tsx`:
 
@@ -509,12 +509,12 @@ describe("EmptyState", () => {
 });
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `npm test -- src/components/ui/Spinner.test.tsx src/components/EmptyState.test.tsx` (workdir `web/`)
 Expected: FAIL — módulos não encontrados.
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Create `web/src/components/ui/Spinner.tsx`:
 
@@ -552,12 +552,12 @@ export function EmptyState() {
 }
 ```
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `npm test -- src/components/ui/Spinner.test.tsx src/components/EmptyState.test.tsx` (workdir `web/`)
 Expected: PASS.
 
-- [ ] **Step 5: Typecheck + commit**
+- [x] **Step 5: Typecheck + commit**
 
 ```bash
 npm run typecheck
@@ -571,7 +571,7 @@ git commit -m "feat(web): spinner and empty state components"
 
 **Files:** Create `web/src/components/LinkCard.tsx` + `.test.tsx`; Modify `web/src/components/ui/IconButton.tsx` + `.test.tsx`
 
-- [ ] **Step 1: Escrever testes (falham)**
+- [x] **Step 1: Escrever testes (falham)**
 
 Create `web/src/components/LinkCard.test.tsx`:
 
@@ -632,12 +632,12 @@ it("renders disabled state", () => {
 });
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `npm test -- src/components/LinkCard.test.tsx src/components/ui/IconButton.test.tsx` (workdir `web/`)
 Expected: FAIL — `LinkCard` não encontrado / delete não desabilitado.
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Modify `web/src/components/ui/IconButton.tsx` (adiciona estilos disabled):
 
@@ -723,12 +723,12 @@ export function LinkCard({ link }: LinkCardProps) {
 }
 ```
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `npm test -- src/components/LinkCard.test.tsx src/components/ui/IconButton.test.tsx` (workdir `web/`)
 Expected: PASS.
 
-- [ ] **Step 5: Typecheck + commit**
+- [x] **Step 5: Typecheck + commit**
 
 ```bash
 npm run typecheck
@@ -742,7 +742,7 @@ git commit -m "feat(web): link card with copy action and disabled delete"
 
 **Files:** Create `web/src/components/LinksList.tsx` + `.test.tsx`
 
-- [ ] **Step 1: Escrever testes (falham)**
+- [x] **Step 1: Escrever testes (falham)**
 
 Create `web/src/components/LinksList.test.tsx`:
 
@@ -822,12 +822,12 @@ describe("LinksList", () => {
 });
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `npm test -- src/components/LinksList.test.tsx` (workdir `web/`)
 Expected: FAIL — componente não encontrado.
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Create `web/src/components/LinksList.tsx`:
 
@@ -889,12 +889,12 @@ export function LinksList({ className }: LinksListProps) {
 }
 ```
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `npm test -- src/components/LinksList.test.tsx` (workdir `web/`)
 Expected: PASS (4 tests).
 
-- [ ] **Step 5: Typecheck + commit**
+- [x] **Step 5: Typecheck + commit**
 
 ```bash
 npm run typecheck
@@ -908,7 +908,7 @@ git commit -m "feat(web): links list with load more and empty state"
 
 **Files:** Modify `web/src/pages/Home.tsx`, `web/src/App.test.tsx`
 
-- [ ] **Step 1: Escrever teste (falha)**
+- [x] **Step 1: Escrever teste (falha)**
 
 Modify `web/src/App.test.tsx`:
 
@@ -939,12 +939,12 @@ describe("App", () => {
 });
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `npm test -- src/App.test.tsx` (workdir `web/`)
 Expected: FAIL — "ainda não existem" ausente (Home sem lista).
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Modify `web/src/pages/Home.tsx`:
 
@@ -968,12 +968,12 @@ export function Home() {
 
 > Desktop: Novo link à esquerda, Meus links à direita, logo no topo. Mobile: coluna empilhada (lista abaixo do form), conforme o Figma.
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `npm test -- src/App.test.tsx src/components/LinksList.test.tsx src/components/NewLinkForm.test.tsx` (workdir `web/`)
 Expected: PASS.
 
-- [ ] **Step 5: Typecheck + build + commit**
+- [x] **Step 5: Typecheck + build + commit**
 
 ```bash
 npm run typecheck
@@ -986,7 +986,7 @@ git commit -m "feat(web): home layout with links list"
 
 ### Task 9: Verificação final
 
-- [ ] **Step 1: Server**
+- [x] **Step 1: Server**
 
 ```bash
 npm test
@@ -995,7 +995,7 @@ npm run build
 ```
 Expected: todos passam.
 
-- [ ] **Step 2: Web**
+- [x] **Step 2: Web**
 
 ```bash
 npm test
@@ -1004,7 +1004,7 @@ npm run build
 ```
 Expected: todos passam.
 
-- [ ] **Step 3: Teste manual**
+- [x] **Step 3: Teste manual**
 
 ```bash
 docker compose up -d

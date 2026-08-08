@@ -19,7 +19,7 @@
 - Create: `server/.env.example`
 - Create: `web/.env.example`
 
-- [ ] **Step 1: Create `.gitignore`**
+- [x] **Step 1: Create `.gitignore`**
 
 ```bash
 mkdir -p web server
@@ -54,7 +54,7 @@ npm-debug.log*
 web/.vite/
 ```
 
-- [ ] **Step 2: Create `docker-compose.yml`**
+- [x] **Step 2: Create `docker-compose.yml`**
 
 ```yaml
 services:
@@ -96,7 +96,7 @@ volumes:
   postgres_data:
 ```
 
-- [ ] **Step 3: Create `server/.env.example`**
+- [x] **Step 3: Create `server/.env.example`**
 
 ```env
 PORT=3333
@@ -110,7 +110,7 @@ CLOUDFLARE_BUCKET=""
 CLOUDFLARE_PUBLIC_URL=""
 ```
 
-- [ ] **Step 5: Start Postgres and verify**
+- [x] **Step 5: Start Postgres and verify**
 
 Run: `docker compose up -d postgres postgres-test`
 Run: `docker compose ps`
@@ -118,7 +118,7 @@ Expected: both containers `healthy`.
 
 > `web/.env.example` is created in Task 5 after scaffolding (so the `web/` dir is empty for `npm create vite`).
 
-- [ ] **Step 6: Create `AGENTS.md`**
+- [x] **Step 6: Create `AGENTS.md`**
 
 Write `AGENTS.md`:
 
@@ -167,7 +167,7 @@ Encurtador de URL FullStack (web + server). Figma: `2Pg7oeBsn17iz0Q1aK0E4q`.
 - Assets SVG: `docs/assets.md` (caminho exato de cada arquivo)
 ```
 
-- [ ] **Step 6b: Commit**
+- [x] **Step 6b: Commit**
 
 ```bash
 git add AGENTS.md .gitignore docker-compose.yml server/.env.example
@@ -186,7 +186,7 @@ git commit -m "chore: root scaffold (gitignore, compose, env example, AGENTS.md)
 - Create: `server/src/app.ts`
 - Test: `server/src/app.test.ts`
 
-- [ ] **Step 1: Write failing test for GET /health**
+- [x] **Step 1: Write failing test for GET /health**
 
 Create `server/src/app.test.ts`:
 
@@ -220,7 +220,7 @@ describe("GET /health", () => {
 });
 ```
 
-- [ ] **Step 2: Create package.json and configs**
+- [x] **Step 2: Create package.json and configs**
 
 Create `server/package.json`:
 
@@ -291,12 +291,12 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 3: Run test to verify it fails**
+- [x] **Step 3: Run test to verify it fails**
 
 Run: `npm install && npm test`
 Expected: FAIL — `buildApp` is not exported from `./app.js`.
 
-- [ ] **Step 4: Write minimal implementation**
+- [x] **Step 4: Write minimal implementation**
 
 Create `server/src/app.ts`:
 
@@ -336,7 +336,7 @@ app.listen({ port: PORT, host: "0.0.0.0" }, (err) => {
 });
 ```
 
-- [ ] **Step 5: Run tests to verify they pass**
+- [x] **Step 5: Run tests to verify they pass**
 
 Run: `npm test`
 Expected: PASS (2 tests).
@@ -344,7 +344,7 @@ Expected: PASS (2 tests).
 Run: `npm run typecheck`
 Expected: no errors.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add server
@@ -362,7 +362,7 @@ git commit -m "feat(server): fastify scaffold with /health and CORS"
 - Create: `server/src/db/migrate.ts`
 - Test: `server/src/db/schema.test.ts`
 
-- [ ] **Step 1: Write the schema and config**
+- [x] **Step 1: Write the schema and config**
 
 Create `server/src/db/schema.ts`:
 
@@ -443,7 +443,7 @@ try {
 }
 ```
 
-- [ ] **Step 2: Write test asserting schema shape**
+- [x] **Step 2: Write test asserting schema shape**
 
 Create `server/src/db/schema.test.ts`:
 
@@ -476,19 +476,19 @@ describe("links schema", () => {
 });
 ```
 
-- [ ] **Step 3: Run test to verify it fails**
+- [x] **Step 3: Run test to verify it fails**
 
 Run: `npm test -- src/db/schema.test.ts`
 Expected: FAIL — `./schema.js` not found (no .js mapping).
 
 > Note: With `moduleResolution: NodeNext`, TS requires explicit `.js` extensions in relative imports (as written above). Vitest resolves them. If the runner complains about extension, confirm imports use `.js` suffix exactly as written.
 
-- [ ] **Step 4: Verify test passes**
+- [x] **Step 4: Verify test passes**
 
 Run: `npm test -- src/db/schema.test.ts`
 Expected: PASS (3 tests).
 
-- [ ] **Step 5: Generate and apply migrations**
+- [x] **Step 5: Generate and apply migrations**
 
 Ensure Postgres is up, then:
 
@@ -498,7 +498,7 @@ Expected: creates `server/drizzle/0000_*.sql` and `meta/` folder.
 Run: `DATABASE_URL="postgres://brevly:brevly@localhost:5432/brevly" npm run db:migrate`
 Expected: `Migrations applied`.
 
-- [ ] **Step 6: Verify table in Postgres**
+- [x] **Step 6: Verify table in Postgres**
 
 Run:
 ```bash
@@ -506,7 +506,7 @@ docker compose exec postgres psql -U brevly -d brevly -c "\d links"
 ```
 Expected: table `links` with columns id, original_url, short_url, access_count, created_at; unique constraint on short_url.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add server/drizzle server/src/db server/drizzle.config.ts
@@ -521,7 +521,7 @@ git commit -m "feat(server): drizzle schema, client, config and db:migrate"
 - Create: `server/Dockerfile`
 - Create: `server/.dockerignore`
 
-- [ ] **Step 1: Create Dockerfile (multi-stage)**
+- [x] **Step 1: Create Dockerfile (multi-stage)**
 
 Create `server/Dockerfile`:
 
@@ -558,12 +558,12 @@ coverage
 *.log
 ```
 
-- [ ] **Step 2: Validate build**
+- [x] **Step 2: Validate build**
 
 Run: `npm run build`
 Expected: `dist/` generated without errors.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add server/Dockerfile server/.dockerignore
@@ -581,7 +581,7 @@ git commit -m "chore(server): add production Dockerfile"
 - Modify: `web/src/App.tsx` and `web/src/main.tsx`
 - Create: `web/src/test/setup.ts`
 
-- [ ] **Step 1: Scaffold Vite app**
+- [x] **Step 1: Scaffold Vite app**
 
 Run (in repo root):
 ```bash
@@ -605,7 +605,7 @@ Run:
 npm install --prefix web -D tailwindcss @tailwindcss/vite vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event
 ```
 
-- [ ] **Step 1b: Remove template boilerplate that conflicts with the design system**
+- [x] **Step 1b: Remove template boilerplate that conflicts with the design system**
 
 Delete the Vite template demo files (replaced by our own components/pages in later tasks):
 
@@ -642,7 +642,7 @@ createRoot(document.getElementById("root")!).render(
 
 > `App.tsx`/`main.tsx` render-check is covered by the final build in Task 10.
 
-- [ ] **Step 2: Configure Vite with Tailwind plugin**
+- [x] **Step 2: Configure Vite with Tailwind plugin**
 
 Rewrite `web/vite.config.ts`:
 
@@ -656,7 +656,7 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 3: Configure Vitest in Vite config**
+- [x] **Step 3: Configure Vitest in Vite config**
 
 Rewrite `web/vite.config.ts` to include test config:
 
@@ -677,7 +677,7 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 4: Create test setup**
+- [x] **Step 4: Create test setup**
 
 Create `web/src/test/setup.ts`:
 
@@ -685,7 +685,7 @@ Create `web/src/test/setup.ts`:
 import "@testing-library/jest-dom/vitest";
 ```
 
-- [ ] **Step 5: Add scripts to web/package.json**
+- [x] **Step 5: Add scripts to web/package.json**
 
 Edit `web/package.json` scripts:
 
@@ -700,7 +700,7 @@ Edit `web/package.json` scripts:
 }
 ```
 
-- [ ] **Step 6: Create `web/.env.example`**
+- [x] **Step 6: Create `web/.env.example`**
 
 Create `web/.env.example`:
 
@@ -709,7 +709,7 @@ VITE_FRONTEND_URL="http://localhost:5173"
 VITE_BACKEND_URL="http://localhost:3333"
 ```
 
-- [ ] **Step 6b: Verify scaffold works**
+- [x] **Step 6b: Verify scaffold works**
 
 Run: `npm run build`
 Expected: build succeeds.
@@ -720,7 +720,7 @@ Expected: Vitest runs with 0 test files (passes with "no test files found" or ex
 Run: `npm run typecheck`
 Expected: no type errors.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add web
@@ -735,7 +735,7 @@ git commit -m "feat(web): vite + react + ts + tailwind scaffold with vitest"
 - Modify: `web/src/index.css`
 - Create: `web/src/styles/fonts.css`
 
-- [ ] **Step 1: Create fonts import**
+- [x] **Step 1: Create fonts import**
 
 Create `web/src/styles/fonts.css`:
 
@@ -743,7 +743,7 @@ Create `web/src/styles/fonts.css`:
 @import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Quicksand:wght@700&display=swap");
 ```
 
-- [ ] **Step 2: Rewrite index.css with Tailwind v4 @theme tokens**
+- [x] **Step 2: Rewrite index.css with Tailwind v4 @theme tokens**
 
 Rewrite `web/src/index.css`:
 
@@ -775,7 +775,7 @@ Rewrite `web/src/index.css`:
 
 > Colors extracted directly from Figma nodes `1085:714` (Produto), `1085:720` (Base), `1085:728` (Feedback).
 
-- [ ] **Step 3: Create a tokens unit test**
+- [x] **Step 3: Create a tokens unit test**
 
 Create `web/src/styles/theme.test.ts`:
 
@@ -811,12 +811,12 @@ describe("design tokens", () => {
 });
 ```
 
-- [ ] **Step 4: Run test**
+- [x] **Step 4: Run test**
 
 Run: `npm test -- src/styles/theme.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add web/src/index.css web/src/styles
@@ -836,7 +836,7 @@ git commit -m "feat(web): tailwind theme tokens from figma style guide"
 - Test: `web/src/components/ui/IconButton.test.tsx`
 - Create: `web/src/components/ui/index.ts`
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 Create `web/src/components/ui/Button.test.tsx`:
 
@@ -922,12 +922,12 @@ describe("IconButton", () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `npm test -- src/components/ui`
 Expected: FAIL — components not found.
 
-- [ ] **Step 3: Implement components**
+- [x] **Step 3: Implement components**
 
 Create `web/src/components/ui/Button.tsx`:
 
@@ -1036,7 +1036,7 @@ export { Input } from "./Input";
 export { IconButton } from "./IconButton";
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `npm test -- src/components/ui`
 Expected: PASS.
@@ -1044,7 +1044,7 @@ Expected: PASS.
 Run: `npm run typecheck`
 Expected: no errors.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add web/src/components web/src/lib/cn.ts
@@ -1060,7 +1060,7 @@ git commit -m "feat(web): base ui components from figma style guide"
 - Create: `web/src/components/Logo.tsx`
 - Test: `web/src/components/Logo.test.tsx`
 
-- [ ] **Step 1: Generate logo.svg from Figma**
+- [x] **Step 1: Generate logo.svg from Figma**
 
 Use the Figma MCP tool `figma_get_image` with:
 - `fileKey`: `2Pg7oeBsn17iz0Q1aK0E4q`
@@ -1079,7 +1079,7 @@ file web/src/assets/logo.svg
 ```
 Expected: `SVG Scalable Vector Graphics image`.
 
-- [ ] **Step 2: Write failing test for Logo**
+- [x] **Step 2: Write failing test for Logo**
 
 Create `web/src/components/Logo.test.tsx`:
 
@@ -1101,12 +1101,12 @@ describe("Logo", () => {
 });
 ```
 
-- [ ] **Step 3: Run test to verify it fails**
+- [x] **Step 3: Run test to verify it fails**
 
 Run: `npm test -- src/components/Logo.test.tsx`
 Expected: FAIL — Logo not found.
 
-- [ ] **Step 4: Implement Logo**
+- [x] **Step 4: Implement Logo**
 
 Create `web/src/components/Logo.tsx`:
 
@@ -1123,12 +1123,12 @@ export function Logo() {
 }
 ```
 
-- [ ] **Step 5: Verify tests pass**
+- [x] **Step 5: Verify tests pass**
 
 Run: `npm test -- src/components/Logo.test.tsx`
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add web/src/assets/logo.svg web/src/components/Logo.tsx web/src/components/Logo.test.tsx
@@ -1142,7 +1142,7 @@ git commit -m "feat(web): logo component with figma svg asset"
 **Files:**
 - Create: `.github/workflows/ci.yml`
 
-- [ ] **Step 1: Create CI workflow**
+- [x] **Step 1: Create CI workflow**
 
 Create `.github/workflows/ci.yml`:
 
@@ -1189,7 +1189,7 @@ jobs:
       - run: npm run build
 ```
 
-- [ ] **Step 2: Commit**
+- [x] **Step 2: Commit**
 
 ```bash
 git add .github/workflows/ci.yml
@@ -1204,7 +1204,7 @@ git commit -m "ci: add test pipeline for server and web"
 - Create: `docs/design-system.md`
 - Create: `docs/assets.md`
 
-- [ ] **Step 1: Write design-system.md**
+- [x] **Step 1: Write design-system.md**
 
 Write `docs/design-system.md` with the full Style Guide extracted from Figma:
 
@@ -1238,7 +1238,7 @@ Phosphor Icons: Copy, Trash, Warning, DownloadSimple, Link (16×16).
 - 404 illustration = vetor complexo (página Not Found)
 ```
 
-- [ ] **Step 2: Write assets.md**
+- [x] **Step 2: Write assets.md**
 
 Write `docs/assets.md`:
 
@@ -1255,7 +1255,7 @@ Write `docs/assets.md`:
 Regra: sempre que um asset precisar ser gerado/baixado do Figma, o usuário é avisado no chat com o local e nome exatos de destino.
 ```
 
-- [ ] **Step 3: Final verification (server + web)**
+- [x] **Step 3: Final verification (server + web)**
 
 Run: `npm test` (in `server/`) — Expected: PASS.
 Run: `npm run typecheck` (in `server/`) — Expected: no errors.
@@ -1264,13 +1264,13 @@ Run: `npm test` (in `web/`) — Expected: PASS.
 Run: `npm run typecheck` (in `web/`) — Expected: no errors.
 Run: `npm run build` (in `web/`) — Expected: builds.
 
-- [ ] **Step 4: Manual smoke test**
+- [x] **Step 4: Manual smoke test**
 
 Run: `docker compose up -d`
 Run: `cd server && npm run dev` → curl `http://localhost:3333/health` → `{"status":"ok"}`
 Run: `cd web && npm run dev` → open `http://localhost:5173` → template page renders.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add docs
