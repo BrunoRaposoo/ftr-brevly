@@ -1,9 +1,9 @@
 import { type FastifyInstance } from "fastify";
-import { count, desc } from "drizzle-orm";
+import { count, desc, eq } from "drizzle-orm";
 import { type Db } from "../db/client.js";
 import { links } from "../db/schema.js";
 import { insertLinkWithRetry } from "../lib/slug.js";
-import { originalUrlSchema } from "../lib/validation.js";
+import { originalUrlSchema, slugSchema } from "../lib/validation.js";
 
 const FRONTEND_URL = process.env.VITE_FRONTEND_URL ?? "http://localhost:5173";
 
@@ -48,5 +48,18 @@ export function linksRoutes(app: FastifyInstance, opts: { db: Db }): void {
       pageSize,
       totalPages: Math.max(1, Math.ceil(total / pageSize)),
     };
+  });
+
+  app.get("/links/:slug", async (request, reply) => {
+    const { slug } = request.params as { slug: string };
+    const parsed = slugSchema.safeParse(slug);
+    if (!parsed.success) {
+      return reply.status(400).send({ error: "Slug inválido" });
+    }
+    const [row] = await opts.db.select().from(links).where(eq(links.shortUrl, parsed.data));
+    if (!row) {
+      return reply.status(404).send({ error: "Link não encontrado" });
+    }
+    return toLinkResponse(row);
   });
 }

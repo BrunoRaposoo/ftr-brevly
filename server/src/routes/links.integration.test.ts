@@ -137,3 +137,27 @@ describe("GET /links (integration)", () => {
     expect(fractional.json()).toMatchObject({ page: 2, pageSize: 1 });
   });
 });
+
+describe("GET /links/:slug (integration)", () => {
+  it("returns the link for an existing slug", async () => {
+    await db.insert(links).values({ originalUrl: "https://exemplo.com.br", shortUrl: "abc123", accessCount: 2 });
+    const res = await app.inject({ method: "GET", url: "/links/abc123" });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({
+      originalUrl: "https://exemplo.com.br",
+      shortUrl: "http://localhost:5173/abc123",
+      accessCount: 2,
+    });
+  });
+
+  it("returns 404 for an unknown slug", async () => {
+    const res = await app.inject({ method: "GET", url: "/links/zzzzzz" });
+    expect(res.statusCode).toBe(404);
+    expect(res.json().error).toBeTruthy();
+  });
+
+  it("returns 400 for an invalid slug format", async () => {
+    const res = await app.inject({ method: "GET", url: "/links/ABC123" });
+    expect(res.statusCode).toBe(400);
+  });
+});
