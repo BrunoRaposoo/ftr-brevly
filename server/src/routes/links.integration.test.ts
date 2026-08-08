@@ -161,3 +161,28 @@ describe("GET /links/:slug (integration)", () => {
     expect(res.statusCode).toBe(400);
   });
 });
+
+describe("POST /links/:id/access (integration)", () => {
+  it("increments access count atomically and persists", async () => {
+    const [row] = await db.insert(links).values({ originalUrl: "https://exemplo.com.br", shortUrl: "abc123" }).returning();
+    const res = await app.inject({ method: "POST", url: `/links/${row.id}/access` });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ id: row.id, accessCount: 1 });
+
+    const [updated] = await db.select().from(links).where(eq(links.id, row.id));
+    expect(updated.accessCount).toBe(1);
+  });
+
+  it("returns 404 for an unknown id", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/links/00000000-0000-0000-0000-000000000000/access",
+    });
+    expect(res.statusCode).toBe(404);
+  });
+
+  it("returns 400 for a non-uuid id", async () => {
+    const res = await app.inject({ method: "POST", url: "/links/not-a-uuid/access" });
+    expect(res.statusCode).toBe(400);
+  });
+});
