@@ -31,15 +31,13 @@ export function LinkCard({ link }: LinkCardProps) {
   return (
     <div className="flex items-center justify-between gap-4 py-0.5 lg:gap-5">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="truncate text-sm font-semibold text-foreground">{link.shortUrl}</p>
-        <p className="flex items-baseline gap-1.5 text-xs">
-          <span className="truncate text-foreground-muted">{link.originalUrl}</span>
-          <span className="shrink-0 text-muted">
-            {link.accessCount} {link.accessCount === 1 ? "acesso" : "acessos"}
-          </span>
-        </p>
+        <p className="truncate text-sm font-semibold text-primary">{link.shortUrl}</p>
+        <p className="truncate text-xs text-foreground-muted">{link.originalUrl}</p>
       </div>
-      <div className="flex shrink-0 gap-2">
+      <div className="flex shrink-0 items-center gap-2">
+        <span className="text-xs text-muted">
+          {link.accessCount} {link.accessCount === 1 ? "acesso" : "acessos"}
+        </span>
         <IconButton
           aria-label={copied ? "Copiado!" : "Copiar link"}
           onClick={handleCopy}
