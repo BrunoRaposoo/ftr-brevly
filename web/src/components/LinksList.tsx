@@ -1,3 +1,4 @@
+import { DownloadSimple } from "@phosphor-icons/react";
 import { Button } from "./ui/Button";
 import { Spinner } from "./ui/Spinner";
 import { EmptyState } from "./EmptyState";
@@ -16,8 +17,14 @@ export function LinksList({ className }: LinksListProps) {
   const items = data?.pages.flatMap((page) => page.data) ?? [];
 
   return (
-    <section className={cn("flex w-full max-w-[640px] flex-col gap-6", className)}>
-      <h2 className="text-sm font-semibold text-foreground">Meus links</h2>
+    <section className={cn("flex w-full max-w-[580px] flex-col gap-4 rounded-lg bg-surface p-6 lg:gap-5 lg:p-8", className)}>
+      <header className="flex items-center justify-between gap-2">
+        <h2 className="text-lg font-bold text-foreground">Meus links</h2>
+        <Button variant="secondary" disabled>
+          <DownloadSimple size={16} aria-hidden="true" />
+          Exportar CSV
+        </Button>
+      </header>
 
       {isPending ? (
         <Spinner className="self-center" />
@@ -31,7 +38,7 @@ export function LinksList({ className }: LinksListProps) {
       ) : items.length === 0 ? (
         <EmptyState />
       ) : (
-        <ul className="flex flex-col divide-y divide-border-soft">
+        <ul className="flex flex-col gap-4 divide-y divide-border-soft">
           {items.map((link) => (
             <li key={link.id}>
               <LinkCard link={link} />

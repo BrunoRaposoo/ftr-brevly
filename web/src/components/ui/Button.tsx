@@ -9,11 +9,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const baseStyles =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-white hover:bg-primary-hover h-12 px-5 text-sm",
-  secondary: "bg-border-soft text-foreground-muted hover:bg-border h-8 px-2 text-xs",
+  primary: "rounded-lg bg-primary text-white hover:bg-primary-hover h-12 px-5 text-sm",
+  secondary: "rounded bg-border-soft text-foreground-muted hover:bg-border h-8 px-2 text-xs",
 };
 
 export function Button({ variant = "primary", className, children, ...props }: ButtonProps) {
