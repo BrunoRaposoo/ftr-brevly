@@ -22,6 +22,22 @@ describe("LinkCard", () => {
     expect(screen.getByText("30 acessos")).toBeInTheDocument();
   });
 
+  it("renders the short url in primary color (blue-base)", () => {
+    render(<LinkCard link={link} />);
+    expect(screen.getByText("http://localhost:5173/abc123")).toHaveClass("text-primary");
+  });
+
+  it("places the access count aligned with the action buttons", () => {
+    const { container } = render(<LinkCard link={link} />);
+    const accessCount = screen.getByText("30 acessos");
+    const copyButton = screen.getByRole("button", { name: /copiar link/i });
+    const rowActions = accessCount.closest("div");
+    expect(rowActions).not.toBeNull();
+    expect(rowActions).toContainElement(copyButton);
+    expect(rowActions).toContainElement(screen.getByRole("button", { name: /excluir link/i }));
+    expect(container.firstElementChild).not.toBeNull();
+  });
+
   it("copies the short url to clipboard and shows feedback", async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);
