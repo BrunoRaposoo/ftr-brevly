@@ -3,10 +3,11 @@ import { useEffect, useRef, type ReactNode } from "react";
 interface ModalProps {
   open: boolean;
   onClose: () => void;
+  ariaLabel: string;
   children: ReactNode;
 }
 
-export function Modal({ open, onClose, children }: ModalProps) {
+export function Modal({ open, onClose, ariaLabel, children }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -14,9 +15,16 @@ export function Modal({ open, onClose, children }: ModalProps) {
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const dialog = dialogRef.current;
     const focusable = dialog?.querySelector<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
     );
     (focusable ?? dialog)?.focus();
+    return () => {
+      previouslyFocused?.focus();
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         onClose();
@@ -25,7 +33,6 @@ export function Modal({ open, onClose, children }: ModalProps) {
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      previouslyFocused?.focus?.();
     };
   }, [open, onClose]);
 
@@ -43,6 +50,7 @@ export function Modal({ open, onClose, children }: ModalProps) {
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
+        aria-label={ariaLabel}
         tabIndex={-1}
         className="w-full max-w-[400px] rounded-lg bg-surface p-8 outline-none"
       >
