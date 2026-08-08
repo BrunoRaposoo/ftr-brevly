@@ -11,3 +11,6 @@ export const originalUrlSchema = z
   .trim()
   .transform(normalizeUrl)
   .pipe(z.url({ protocol: /^https?$/ }));
+
+export const slugSchema = z.string().regex(/^[a-z0-9]{6}$/);
+export const idSchema = z.string().uuid();

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createLink, listLinks } from "./api";
+import { createLink, incrementAccess, listLinks, resolveLink } from "./api";
 
 describe("createLink", () => {
   afterEach(() => {
@@ -52,5 +52,53 @@ describe("listLinks", () => {
   it("throws on non-ok response", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 }));
     await expect(listLinks(1, 4)).rejects.toThrow();
+  });
+});
+
+describe("resolveLink", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("fetches /links/:slug and returns the link", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ id: "1", originalUrl: "https://x.com", shortUrl: "http://localhost:5173/abc123", accessCount: 0, createdAt: "2026-01-01" }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await resolveLink("abc123");
+
+    expect(fetchMock).toHaveBeenCalledWith("http://localhost:3333/links/abc123");
+    expect(result.originalUrl).toBe("https://x.com");
+  });
+
+  it("throws on non-ok response", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 404 }));
+    await expect(resolveLink("zzzzzz")).rejects.toThrow();
+  });
+});
+
+describe("incrementAccess", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("posts /links/:id/access and returns the new count", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ id: "1", accessCount: 4 }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await incrementAccess("1");
+
+    expect(fetchMock).toHaveBeenCalledWith("http://localhost:3333/links/1/access", { method: "POST" });
+    expect(result.accessCount).toBe(4);
+  });
+
+  it("throws on non-ok response", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+    await expect(incrementAccess("1")).rejects.toThrow();
   });
 });

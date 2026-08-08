@@ -43,3 +43,24 @@ export async function listLinks(page = 1, pageSize = 10): Promise<ListLinksRespo
   }
   return res.json();
 }
+
+export interface IncrementAccessResponse {
+  id: string;
+  accessCount: number;
+}
+
+export async function resolveLink(slug: string): Promise<LinkItem> {
+  const res = await fetch(`${BACKEND_URL}/links/${slug}`);
+  if (!res.ok) {
+    throw new Error("Link não encontrado");
+  }
+  return res.json();
+}
+
+export async function incrementAccess(id: string): Promise<IncrementAccessResponse> {
+  const res = await fetch(`${BACKEND_URL}/links/${id}/access`, { method: "POST" });
+  if (!res.ok) {
+    throw new Error("Falha ao incrementar acessos");
+  }
+  return res.json();
+}
