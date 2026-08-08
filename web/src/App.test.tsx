@@ -1,10 +1,16 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import * as api from "./lib/api";
 
 describe("App", () => {
-  it("renders the Home page with the new link form", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("renders the Home page with form and empty list", async () => {
+    vi.spyOn(api, "listLinks").mockResolvedValue({ data: [], total: 0, page: 1, pageSize: 4, totalPages: 1 });
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={client}>
@@ -13,5 +19,6 @@ describe("App", () => {
     );
     expect(screen.getByText("Novo link")).toBeInTheDocument();
     expect(screen.getByLabelText(/LINK ORIGINAL/i)).toBeInTheDocument();
+    expect(await screen.findByText(/ainda não existem links cadastrados/i)).toBeInTheDocument();
   });
 });

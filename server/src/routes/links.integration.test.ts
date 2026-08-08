@@ -6,28 +6,28 @@ import { createDb, type Db } from "../db/client.js";
 import { links } from "../db/schema.js";
 import type { FastifyInstance } from "fastify";
 
+let app: FastifyInstance;
+let db: Db;
+let sql: ReturnType<typeof createDb>["sql"];
+
+beforeAll(async () => {
+  const url = process.env.DATABASE_URL_TEST;
+  if (!url) throw new Error("DATABASE_URL_TEST is required");
+  ({ db, sql } = createDb(url));
+  app = buildApp({ db });
+  await app.ready();
+});
+
+afterAll(async () => {
+  await app.close();
+  await sql.end();
+});
+
+beforeEach(async () => {
+  await db.delete(links);
+});
+
 describe("POST /links (integration)", () => {
-  let app: FastifyInstance;
-  let db: Db;
-  let sql: ReturnType<typeof createDb>["sql"];
-
-  beforeAll(async () => {
-    const url = process.env.DATABASE_URL_TEST;
-    if (!url) throw new Error("DATABASE_URL_TEST is required");
-    ({ db, sql } = createDb(url));
-    app = buildApp({ db });
-    await app.ready();
-  });
-
-  afterAll(async () => {
-    await app.close();
-    await sql.end();
-  });
-
-  beforeEach(async () => {
-    await db.delete(links);
-  });
-
   it("creates a link and returns shortUrl with frontend url", async () => {
     const res = await app.inject({
       method: "POST",
@@ -76,5 +76,64 @@ describe("POST /links (integration)", () => {
     const rows = await db.select().from(links).where(eq(links.shortUrl, slug));
     expect(rows).toHaveLength(1);
     expect(rows[0].originalUrl).toBe("https://exemplo.com.br");
+  });
+});
+
+describe("GET /links (integration)", () => {
+  it("returns an empty page shape when there are no links", async () => {
+    const res = await app.inject({ method: "GET", url: "/links" });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ data: [], total: 0, page: 1, pageSize: 10, totalPages: 1 });
+  });
+
+  it("returns shortUrl prefixed with the frontend url", async () => {
+    await db.insert(links).values({ originalUrl: "https://exemplo.com.br", shortUrl: "abc123", accessCount: 3 });
+    const res = await app.inject({ method: "GET", url: "/links" });
+    const body = res.json();
+    expect(body.data).toHaveLength(1);
+    expect(body.data[0].shortUrl).toBe("http://localhost:5173/abc123");
+    expect(body.data[0].accessCount).toBe(3);
+  });
+
+  it("paginates with page and pageSize", async () => {
+    for (let i = 0; i < 5; i += 1) {
+      await db.insert(links).values({
+        originalUrl: `https://exemplo.com.br/${i}`,
+        shortUrl: `abc${String(i).padStart(3, "0")}`,
+        accessCount: i,
+        createdAt: new Date(2026, 0, 1, 0, 0, i),
+      });
+    }
+    const page1 = await app.inject({ method: "GET", url: "/links?page=1&pageSize=2" });
+    expect(page1.json()).toMatchObject({ total: 5, page: 1, pageSize: 2, totalPages: 3 });
+    expect(page1.json().data).toHaveLength(2);
+
+    const page3 = await app.inject({ method: "GET", url: "/links?page=3&pageSize=2" });
+    expect(page3.json().data).toHaveLength(1);
+  });
+
+  it("orders links by most recent first", async () => {
+    await db.insert(links).values([
+      { originalUrl: "https://a.com", shortUrl: "aaaaaa", createdAt: new Date(2026, 0, 1, 10, 0, 0) },
+      { originalUrl: "https://c.com", shortUrl: "cccccc", createdAt: new Date(2026, 0, 1, 12, 0, 0) },
+      { originalUrl: "https://b.com", shortUrl: "bbbbbb", createdAt: new Date(2026, 0, 1, 11, 0, 0) },
+    ]);
+    const res = await app.inject({ method: "GET", url: "/links" });
+    const slugs = res.json().data.map((d: { shortUrl: string }) => d.shortUrl.split("/").pop());
+    expect(slugs).toEqual(["cccccc", "bbbbbb", "aaaaaa"]);
+  });
+
+  it("clamps page and pageSize bounds", async () => {
+    const clamped = await app.inject({ method: "GET", url: "/links?page=0&pageSize=0" });
+    expect(clamped.statusCode).toBe(200);
+    expect(clamped.json()).toMatchObject({ page: 1, pageSize: 10 });
+
+    const capped = await app.inject({ method: "GET", url: "/links?pageSize=1000" });
+    expect(capped.statusCode).toBe(200);
+    expect(capped.json()).toMatchObject({ pageSize: 100 });
+
+    const fractional = await app.inject({ method: "GET", url: "/links?page=2.25&pageSize=1.5" });
+    expect(fractional.statusCode).toBe(200);
+    expect(fractional.json()).toMatchObject({ page: 2, pageSize: 1 });
   });
 });

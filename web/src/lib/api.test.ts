@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createLink } from "./api";
+import { createLink, listLinks } from "./api";
 
 describe("createLink", () => {
   afterEach(() => {
@@ -26,5 +26,31 @@ describe("createLink", () => {
   it("throws on non-ok response", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 400 }));
     await expect(createLink("https://x.com")).rejects.toThrow();
+  });
+});
+
+describe("listLinks", () => {
+  it("fetches /links with page params and returns parsed json", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: [],
+        total: 0,
+        page: 1,
+        pageSize: 4,
+        totalPages: 1,
+      }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await listLinks(2, 4);
+
+    expect(fetchMock).toHaveBeenCalledWith("http://localhost:3333/links?page=2&pageSize=4");
+    expect(result.totalPages).toBe(1);
+  });
+
+  it("throws on non-ok response", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+    await expect(listLinks(1, 4)).rejects.toThrow();
   });
 });

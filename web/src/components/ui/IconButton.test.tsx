@@ -12,4 +12,13 @@ describe("IconButton", () => {
     expect(screen.getByRole("button", { name: /copiar link/i })).toBeInTheDocument();
     expect(screen.getByTestId("icon")).toBeInTheDocument();
   });
+
+  it("renders disabled state", () => {
+    render(
+      <IconButton aria-label="Excluir link" disabled>
+        <span />
+      </IconButton>
+    );
+    expect(screen.getByRole("button", { name: /excluir link/i })).toBeDisabled();
+  });
 });
