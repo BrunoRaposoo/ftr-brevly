@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createLink, incrementAccess, listLinks, resolveLink } from "./api";
+import { createLink, deleteLink, incrementAccess, listLinks, resolveLink } from "./api";
 
 describe("createLink", () => {
   afterEach(() => {
@@ -100,5 +100,25 @@ describe("incrementAccess", () => {
   it("throws on non-ok response", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 }));
     await expect(incrementAccess("1")).rejects.toThrow();
+  });
+});
+
+describe("deleteLink", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("deletes /links/:id with the DELETE method", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 204 });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await deleteLink("1");
+
+    expect(fetchMock).toHaveBeenCalledWith("http://localhost:3333/links/1", { method: "DELETE" });
+  });
+
+  it("throws on non-ok response", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+    await expect(deleteLink("1")).rejects.toThrow();
   });
 });
