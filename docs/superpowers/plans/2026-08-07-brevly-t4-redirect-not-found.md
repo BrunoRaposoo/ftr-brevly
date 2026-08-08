@@ -36,7 +36,7 @@
 
 **Files:** Modify `server/src/lib/validation.ts`, `server/src/lib/validation.test.ts`
 
-- [ ] **Step 1: Escrever testes (falham)**
+- [x] **Step 1: Escrever testes (falham)**
 
 Adicione ao final de `server/src/lib/validation.test.ts`:
 
@@ -65,12 +65,12 @@ describe("idSchema", () => {
 
 Atualize o import: `import { idSchema, originalUrlSchema, slugSchema } from "./validation.js";`
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `npm test -- src/lib/validation.test.ts` (workdir `server/`)
 Expected: FAIL — `slugSchema`/`idSchema` não exportados.
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Modify `server/src/lib/validation.ts` (adicione ao final):
 
@@ -79,12 +79,12 @@ export const slugSchema = z.string().regex(/^[a-z0-9]{6}$/);
 export const idSchema = z.string().uuid();
 ```
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `npm test -- src/lib/validation.test.ts` (workdir `server/`)
 Expected: PASS (10 tests — 5 existentes + 5 novos).
 
-- [ ] **Step 5: Typecheck + commit**
+- [x] **Step 5: Typecheck + commit**
 
 ```bash
 npm run typecheck
@@ -98,7 +98,7 @@ git commit -m "feat(server): slug and id validation schemas"
 
 **Files:** Modify `server/src/routes/links.ts`, `server/src/routes/links.integration.test.ts`
 
-- [ ] **Step 1: Escrever testes de integração (falham)**
+- [x] **Step 1: Escrever testes de integração (falham)**
 
 Adicione ao final de `server/src/routes/links.integration.test.ts`:
 
@@ -128,7 +128,7 @@ describe("GET /links/:slug (integration)", () => {
 });
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 ```bash
 docker compose up -d postgres-test
@@ -136,7 +136,7 @@ DATABASE_URL_TEST="postgres://brevly:brevly@localhost:5433/brevly_test" npm test
 ```
 Expected: FAIL — `GET /links/abc123` devolve 404.
 
-- [ ] **Step 3: Implementar rota**
+- [x] **Step 3: Implementar rota**
 
 Modify `server/src/routes/links.ts`:
 
@@ -164,12 +164,12 @@ import { originalUrlSchema, slugSchema } from "../lib/validation.js";
   });
 ```
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `DATABASE_URL_TEST="postgres://brevly:brevly@localhost:5433/brevly_test" npm test -- src/routes/links.integration.test.ts` (workdir `server/`)
 Expected: PASS (todos os testes existentes + 3 novos).
 
-- [ ] **Step 5: Typecheck + commit**
+- [x] **Step 5: Typecheck + commit**
 
 ```bash
 npm run typecheck
@@ -183,7 +183,7 @@ git commit -m "feat(server): resolve link by slug"
 
 **Files:** Modify `server/src/routes/links.ts`, `server/src/routes/links.integration.test.ts`
 
-- [ ] **Step 1: Escrever testes de integração (falham)**
+- [x] **Step 1: Escrever testes de integração (falham)**
 
 Adicione ao final de `server/src/routes/links.integration.test.ts`:
 
@@ -214,12 +214,12 @@ describe("POST /links/:id/access (integration)", () => {
 });
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `DATABASE_URL_TEST="postgres://brevly:brevly@localhost:5433/brevly_test" npm test -- src/routes/links.integration.test.ts` (workdir `server/`)
 Expected: FAIL — `POST /links/:id/access` devolve 404.
 
-- [ ] **Step 3: Implementar rota**
+- [x] **Step 3: Implementar rota**
 
 Modify `server/src/routes/links.ts`:
 
@@ -251,12 +251,12 @@ import { idSchema, originalUrlSchema, slugSchema } from "../lib/validation.js";
   });
 ```
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `DATABASE_URL_TEST="postgres://brevly:brevly@localhost:5433/brevly_test" npm test -- src/routes/links.integration.test.ts` (workdir `server/`)
 Expected: PASS (todos + 3 novos).
 
-- [ ] **Step 5: Typecheck + commit**
+- [x] **Step 5: Typecheck + commit**
 
 ```bash
 npm run typecheck
@@ -270,7 +270,7 @@ git commit -m "feat(server): increment link access count"
 
 **Files:** Modify `web/src/lib/api.ts`, `web/src/lib/api.test.ts`
 
-- [ ] **Step 1: Escrever testes (falham)**
+- [x] **Step 1: Escrever testes (falham)**
 
 Adicione ao final de `web/src/lib/api.test.ts`:
 
@@ -326,12 +326,12 @@ describe("incrementAccess", () => {
 
 Atualize o import: `import { createLink, incrementAccess, listLinks, resolveLink } from "./api";`
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `npm test -- src/lib/api.test.ts` (workdir `web/`)
 Expected: FAIL — `resolveLink`/`incrementAccess` não exportados.
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Modify `web/src/lib/api.ts` (adicione ao final):
 
@@ -358,12 +358,12 @@ export async function incrementAccess(id: string): Promise<IncrementAccessRespon
 }
 ```
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `npm test -- src/lib/api.test.ts` (workdir `web/`)
 Expected: PASS (8 tests).
 
-- [ ] **Step 5: Typecheck + commit**
+- [x] **Step 5: Typecheck + commit**
 
 ```bash
 npm run typecheck
@@ -377,7 +377,7 @@ git commit -m "feat(web): resolve and increment api clients"
 
 **Files:** Create `web/src/hooks/useResolveLink.ts` + `.test.tsx`, `web/src/hooks/useIncrementAccess.ts` + `.test.tsx`
 
-- [ ] **Step 1: Escrever testes (falham)**
+- [x] **Step 1: Escrever testes (falham)**
 
 Create `web/src/hooks/useResolveLink.test.tsx`:
 
@@ -465,12 +465,12 @@ describe("useIncrementAccess", () => {
 });
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `npm test -- src/hooks/useResolveLink.test.tsx src/hooks/useIncrementAccess.test.tsx` (workdir `web/`)
 Expected: FAIL — módulos `./useResolveLink`/`./useIncrementAccess` não encontrados.
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Create `web/src/hooks/useResolveLink.ts`:
 
@@ -500,12 +500,12 @@ export function useIncrementAccess() {
 }
 ```
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `npm test -- src/hooks/useResolveLink.test.tsx src/hooks/useIncrementAccess.test.tsx` (workdir `web/`)
 Expected: PASS (3 tests).
 
-- [ ] **Step 5: Typecheck + commit**
+- [x] **Step 5: Typecheck + commit**
 
 ```bash
 npm run typecheck
@@ -519,7 +519,7 @@ git commit -m "feat(web): resolve link and increment access hooks"
 
 **Files:** Create `web/src/pages/NotFoundPage.tsx` + `.test.tsx`
 
-- [ ] **Step 1: Escrever teste (falha)**
+- [x] **Step 1: Escrever teste (falha)**
 
 Create `web/src/pages/NotFoundPage.test.tsx`:
 
@@ -562,12 +562,12 @@ describe("NotFoundPage", () => {
 });
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `npm test -- src/pages/NotFoundPage.test.tsx` (workdir `web/`)
 Expected: FAIL — página não encontrada.
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Create `web/src/pages/NotFoundPage.tsx`:
 
@@ -593,12 +593,12 @@ export function NotFoundPage() {
 }
 ```
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `npm test -- src/pages/NotFoundPage.test.tsx` (workdir `web/`)
 Expected: PASS (3 tests).
 
-- [ ] **Step 5: Typecheck + commit**
+- [x] **Step 5: Typecheck + commit**
 
 ```bash
 npm run typecheck
@@ -612,7 +612,7 @@ git commit -m "feat(web): not found page with back home action"
 
 **Files:** Create `web/src/pages/RedirectPage.tsx` + `.test.tsx`
 
-- [ ] **Step 1: Escrever testes (falham)**
+- [x] **Step 1: Escrever testes (falham)**
 
 Create `web/src/pages/RedirectPage.test.tsx`:
 
@@ -686,12 +686,12 @@ describe("RedirectPage", () => {
 });
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `npm test -- src/pages/RedirectPage.test.tsx` (workdir `web/`)
 Expected: FAIL — página não encontrada.
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Create `web/src/pages/RedirectPage.tsx`:
 
@@ -732,12 +732,12 @@ export function RedirectPage() {
 }
 ```
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `npm test -- src/pages/RedirectPage.test.tsx` (workdir `web/`)
 Expected: PASS (4 tests).
 
-- [ ] **Step 5: Typecheck + commit**
+- [x] **Step 5: Typecheck + commit**
 
 ```bash
 npm run typecheck
@@ -751,7 +751,7 @@ git commit -m "feat(web): redirect page with access increment"
 
 **Files:** Modify `web/src/App.tsx`, `web/src/App.test.tsx`
 
-- [ ] **Step 1: Escrever testes (falham)**
+- [x] **Step 1: Escrever testes (falham)**
 
 Modify `web/src/App.test.tsx` (arquivo completo):
 
@@ -812,12 +812,12 @@ describe("App", () => {
 });
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `npm test -- src/App.test.tsx` (workdir `web/`)
 Expected: FAIL — rotas `/:slug`/`*` não renderizam (App sem router).
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Modify `web/src/App.tsx` (arquivo completo):
 
@@ -842,12 +842,12 @@ export function App() {
 
 > Vite dev já faz fallback de SPA para `/:slug` e `*`. Produção (servir SPA) é escopo T6.
 
-- [ ] **Step 4: Rodar e ver passar**
+- [x] **Step 4: Rodar e ver passar**
 
 Run: `npm test -- src/App.test.tsx` (workdir `web/`)
 Expected: PASS (3 tests).
 
-- [ ] **Step 5: Typecheck + build + commit**
+- [x] **Step 5: Typecheck + build + commit**
 
 ```bash
 npm run typecheck
@@ -860,7 +860,7 @@ git commit -m "feat(web): router with home, redirect and not found routes"
 
 ### Task 9: Verificação final
 
-- [ ] **Step 1: Server**
+- [x] **Step 1: Server**
 
 ```bash
 npm test
@@ -869,7 +869,7 @@ npm run build
 ```
 Expected: todos passam.
 
-- [ ] **Step 2: Web**
+- [x] **Step 2: Web**
 
 ```bash
 npm test
@@ -878,7 +878,7 @@ npm run build
 ```
 Expected: todos passam.
 
-- [ ] **Step 3: Teste manual**
+- [x] **Step 3: Teste manual**
 
 ```bash
 docker compose up -d

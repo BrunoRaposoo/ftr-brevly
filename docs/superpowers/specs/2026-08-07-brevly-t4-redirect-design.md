@@ -53,7 +53,7 @@ Fazer o link encurtado funcionar de ponta a ponta: ao abrir `/:slug`, o web reso
 - Hooks: `useResolveLink(slug)` (query) + `useIncrementAccess()` (mutation).
 - Estados:
   - **loading** → Logo + `Spinner` centralizados (tema do app).
-  - **sucesso** → effect dispara incremento **com await** (erro ignorado, redirect nunca bloqueado) e então `window.location.href = originalUrl`. Guard com ref para evitar duplo disparo no React StrictMode.
+  - **sucesso** → effect dispara incremento **com await** (erro ignorado, redirect nunca bloqueado) e então `window.location.assign(originalUrl)`. Guard com ref para evitar duplo disparo no React StrictMode.
   - **erro/404** → renderiza `NotFoundPage`.
 - Slug extraído de `useParams`.
 
@@ -77,7 +77,7 @@ Fazer o link encurtado funcionar de ponta a ponta: ao abrir `/:slug`, o web reso
 ### Testes web
 
 - `api.test.ts`: `resolveLink` faz `GET /links/:slug`; `incrementAccess` faz `POST /links/:id/access`; ambos com fetch mock e erro em non-ok.
-- `RedirectPage.test.tsx`: loading mostra spinner; sucesso chama `incrementAccess` e redireciona (`window.location.href` mockado); 404 renderiza página Not Found; erros de incremento não bloqueiam redirect.
+- `RedirectPage.test.tsx`: loading mostra spinner; sucesso chama `incrementAccess` e redireciona (`window.location.assign` mockado via `vi.stubGlobal`); 404 renderiza página Not Found; erros de incremento não bloqueiam redirect.
 - `NotFoundPage.test.tsx`: renderiza ilustração + botão; clique navega para `/`.
 - `App.test.tsx`: rotas `/`, `/:slug`, `*` montam as páginas corretas (mocks dos hooks de dados).
 
