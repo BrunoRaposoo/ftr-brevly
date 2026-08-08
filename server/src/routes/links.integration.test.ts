@@ -186,3 +186,31 @@ describe("POST /links/:id/access (integration)", () => {
     expect(res.statusCode).toBe(400);
   });
 });
+
+describe("DELETE /links/:id (integration)", () => {
+  it("deletes an existing link and removes the row", async () => {
+    const [row] = await db
+      .insert(links)
+      .values({ originalUrl: "https://exemplo.com.br", shortUrl: "abc123" })
+      .returning();
+    const res = await app.inject({ method: "DELETE", url: `/links/${row.id}` });
+    expect(res.statusCode).toBe(204);
+
+    const rows = await db.select().from(links).where(eq(links.id, row.id));
+    expect(rows).toHaveLength(0);
+  });
+
+  it("returns 404 for an unknown id", async () => {
+    const res = await app.inject({
+      method: "DELETE",
+      url: "/links/00000000-0000-0000-0000-000000000000",
+    });
+    expect(res.statusCode).toBe(404);
+    expect(res.json().error).toBeTruthy();
+  });
+
+  it("returns 400 for a non-uuid id", async () => {
+    const res = await app.inject({ method: "DELETE", url: "/links/not-a-uuid" });
+    expect(res.statusCode).toBe(400);
+  });
+});
