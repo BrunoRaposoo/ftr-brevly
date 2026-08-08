@@ -18,6 +18,13 @@ describe("Button", () => {
     expect(btn.className).toContain("bg-border-soft");
   });
 
+  it("renders danger variant", () => {
+    render(<Button variant="danger">Excluir</Button>);
+    const btn = screen.getByRole("button", { name: /excluir/i });
+    expect(btn.className).toContain("bg-error");
+    expect(btn.className).toContain("text-white");
+  });
+
   it("is disabled when disabled", () => {
     render(<Button disabled>Salvar</Button>);
     expect(screen.getByRole("button")).toBeDisabled();
