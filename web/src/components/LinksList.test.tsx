@@ -35,6 +35,13 @@ describe("LinksList", () => {
     expect(await screen.findByText(/ainda não existem links cadastrados/i)).toBeInTheDocument();
   });
 
+  it("renders a disabled export csv button in the header (T6)", async () => {
+    vi.spyOn(api, "listLinks").mockResolvedValue({ data: [], total: 0, page: 1, pageSize: 4, totalPages: 1 });
+    renderList();
+    const exportBtn = await screen.findByRole("button", { name: /exportar csv/i });
+    expect(exportBtn).toBeDisabled();
+  });
+
   it("renders the link rows", async () => {
     vi.spyOn(api, "listLinks").mockResolvedValue({
       data: [link("1", "abc123"), link("2", "def456")],

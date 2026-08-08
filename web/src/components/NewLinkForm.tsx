@@ -20,9 +20,9 @@ export function NewLinkForm() {
   });
 
   return (
-    <div className="flex w-full max-w-[380px] flex-col gap-6 rounded-lg bg-surface p-8">
-      <h2 className="text-sm font-semibold text-foreground">Novo link</h2>
-      <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
+    <div className="flex w-full max-w-[380px] flex-col gap-5 rounded-lg bg-surface p-6 lg:gap-6 lg:p-8">
+      <h2 className="text-lg font-bold text-foreground">Novo link</h2>
+      <form onSubmit={onSubmit} className="flex flex-col gap-5 lg:gap-6" noValidate>
         <Input
           label="LINK ORIGINAL"
           placeholder="www.exemplo.com.br"
