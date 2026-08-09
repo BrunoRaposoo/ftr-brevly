@@ -109,4 +109,23 @@ describe("LinkCard", () => {
     await user.click(screen.getByRole("button", { name: /^excluir$/i }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  it("keeps the dialog open and shows the error when the delete fails", async () => {
+    const user = userEvent.setup();
+    const { mutate } = mockUseDeleteLink({ isError: true, error: new Error("Falha ao excluir link") });
+    render(<LinkCard link={link} />);
+    await user.click(screen.getByRole("button", { name: /excluir link/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Falha ao excluir link");
+    await user.click(screen.getByRole("button", { name: /^excluir$/i }));
+    expect(mutate).toHaveBeenCalledWith("1", expect.anything());
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("resets the mutation state before opening the dialog", async () => {
+    const user = userEvent.setup();
+    const { reset } = mockUseDeleteLink({ isError: true, error: new Error("Falha ao excluir link") });
+    render(<LinkCard link={link} />);
+    await user.click(screen.getByRole("button", { name: /excluir link/i }));
+    expect(reset).toHaveBeenCalled();
+  });
 });
