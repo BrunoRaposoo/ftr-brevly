@@ -33,28 +33,28 @@ cd web && docker build -t brevly-web .
 O build do web aceita o build arg `VITE_BACKEND_URL` (default `http://localhost:3333`), que define a base da API embutida no bundle:
 
 ```bash
-cd web && docker build --build-arg VITE_BACKEND_URL=http://MEU-IP:3333 -t brevly-web .
+cd web && docker build --build-arg VITE_BACKEND_URL=http://<IP-DO-VPS>:3333 -t brevly-web .
 ```
 
 Como o Vite injeta `VITE_BACKEND_URL` no bundle durante o build, o valor fica fixo na imagem: para alterar a base da API é preciso mudar o build arg e **rebuildar** a imagem.
 
 ## Variáveis de ambiente
 
-O serviço `server` lê as variáveis de `server/.env` via `env_file: ./server/.env` no compose. A maioria das variáveis também possui valores default no código (`src/app.ts`, `src/storage/r2.ts`), então o server sobe mesmo sem `server/.env`, mas a funcionalidade de exportar CSV fica indisponível sem as credenciais R2.
+O serviço `server` lê as variáveis de `server/.env` via `env_file: ./server/.env` no compose. Esse arquivo **é obrigatório**: o compose falha no parse se ele não existir (`env file ./server/.env not found`). Copie de `server/.env.example` e preencha. A maioria das variáveis também possui valores default no código (`server/src/app.ts`, `server/src/storage/r2.ts`), mas a funcionalidade de exportar CSV fica indisponível sem as credenciais R2.
 
 | Variável | Onde | Descrição | Default / exigência |
 |---|---|---|---|
 | `PORT` | `server/.env` | Porta da API. | `3333` |
-| `DATABASE_URL` | `server/.env` | Conexão com o Postgres. **No compose é sobrescrita** pelo `environment` para apontar ao serviço interno `postgres` (não editar em `server/.env`). | exigida pelo `db/migrate.ts` |
+| `DATABASE_URL` | `server/.env` | Conexão com o Postgres. **No compose é sobrescrita** pelo `environment` para apontar ao serviço interno `postgres` (não editar em `server/.env`). | exigida pelo `server/src/db/migrate.ts` |
 | `DATABASE_URL_TEST` | `server/.env` | Conexão com o banco de teste (local/CI, fora do compose). | usada apenas nos testes |
-| `VITE_FRONTEND_URL` | `server/.env` | Base da URL curta retornada pela API (ex. `http://localhost:5173`). | `http://localhost:5173` |
+| `VITE_FRONTEND_URL` | `server/.env` | Base da URL curta retornada pela API e origem CORS permitida. **Em produção deve ser a URL pública do web** (`http://<IP-DO-VPS>`), senão as short URLs ficam `http://localhost:5173/<slug>`. | `http://localhost:5173` |
 | `CLOUDFLARE_ACCOUNT_ID` | `server/.env` | ID da conta Cloudflare (parte do endpoint R2). | exigida para o R2 |
 | `CLOUDFLARE_ACCESS_KEY_ID` | `server/.env` | Access Key do token da API R2. | exigida para o R2 |
 | `CLOUDFLARE_SECRET_ACCESS_KEY` | `server/.env` | Secret do token da API R2. | exigida para o R2 |
 | `CLOUDFLARE_BUCKET` | `server/.env` | Nome do bucket R2 usado no upload. | exigida para o R2 |
 | `CLOUDFLARE_PUBLIC_URL` | `server/.env` | Domínio público do bucket (URL base do download). | exigida para o R2 |
-| `POSTGRES_PASSWORD` | shell (export) | Senha do `postgres` no compose. | default `brevly` — recomenda-se trocar em produção |
-| `VITE_BACKEND_URL` | shell (export) | Build arg do `web` no compose; base da API embutida no bundle. | default `http://localhost:3333` — em produção deve ser `http://<IP-DO-VPS>:3333` |
+| `POSTGRES_PASSWORD` | raiz do repo (`.env`) ou shell | Senha do `postgres` no compose. | default `brevly` — recomenda-se trocar em produção |
+| `VITE_BACKEND_URL` | raiz do repo (`.env`) ou shell | Build arg do `web` no compose; base da API embutida no bundle. | default `http://localhost:3333` — em produção deve ser `http://<IP-DO-VPS>:3333` |
 
 Atenção ao comportamento do compose: o bloco `environment` do serviço **tem precedência sobre o `env_file`**. No `docker-compose.prod.yml`, o `server` define `DATABASE_URL` como `postgres://brevly:${POSTGRES_PASSWORD:-brevly}@postgres:5432/brevly`, sobrescrevendo qualquer valor vindo de `server/.env` — por isso o arquivo não deve ser editado nesse campo.
 
@@ -72,7 +72,7 @@ O upload dos CSVs de exportação usa o Cloudflare R2 (compatível com S3) atrav
 1. Criar um bucket R2 e marcá-lo como **público**. O `CLOUDFLARE_PUBLIC_URL` deve ser o domínio público customizado do bucket (ex. `https://csv.seudominio.com`) ou o subdomínio `r2.dev` gerado pelo Cloudflare.
 2. Criar um token de API com permissão **Object Read & Write** no bucket e preencher `CLOUDFLARE_ACCESS_KEY_ID` e `CLOUDFLARE_SECRET_ACCESS_KEY` com as credenciais geradas.
 3. Recomendação: configurar uma regra de ciclo de vida (lifecycle rule) no dashboard para apagar CSVs antigos (ex. 30 dias) e evitar acúmulo no bucket.
-4. Teste manual: após subir o stack (`docker compose -f docker-compose.prod.yml up -d`), chamar `GET http://<IP>:3333/links/export/csv` e abrir a URL retornada no navegador.
+4. Teste manual: após subir o stack (`docker compose -f docker-compose.prod.yml up -d`), chamar `GET http://<IP-DO-VPS>:3333/links/export/csv` e abrir a URL retornada no navegador.
 
 Comportamento de erro: se faltar qualquer uma das variáveis obrigatórias (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ACCESS_KEY_ID`, `CLOUDFLARE_SECRET_ACCESS_KEY`, `CLOUDFLARE_BUCKET`), a API responde `500 { "error": "Armazenamento não configurado" }`. Se o upload falhar, `500 { "error": "Falha ao gerar CSV" }`.
 
@@ -84,10 +84,14 @@ git clone <url-do-repo> brevly && cd brevly && git checkout main
 
 # 2. copiar o .env do server e preencher
 cp server/.env.example server/.env
+#    (também atualize VITE_FRONTEND_URL para http://<IP-DO-VPS> — base das short URLs e CORS)
 
-# 3. exportar a senha do postgres (forte) e a URL pública da API
-export POSTGRES_PASSWORD=segredo
-export VITE_BACKEND_URL=http://IP-DO-VPS:3333
+# 3. criar um .env na raiz com a senha do postgres (forte) e a URL pública da API
+#    (o compose lê o .env da raiz para as variáveis interpoladas; é gitignored)
+cat > .env <<'EOF'
+POSTGRES_PASSWORD=SUA_SENHA_FORTE
+VITE_BACKEND_URL=http://IP-DO-VPS:3333
+EOF
 
 # 4. subir os serviços (build + start)
 docker compose -f docker-compose.prod.yml up -d --build
@@ -105,5 +109,5 @@ O Postgres usa o volume nomeado `postgres_data` (`volumes: postgres_data` no com
 
 ## Fora de escopo (próximos passos sugeridos)
 
-- Reverse proxy (Caddy/nginx) com TLS: hoje o `web` serve HTTP na porta 80 e a API fica exposta em `http://IP:3333`; um proxy com TLS cobriria o frontend (porta 80) e a API (porta 3333).
+- Reverse proxy (Caddy/nginx) com TLS: hoje o `web` serve HTTP na porta 80 e a API fica exposta em `http://<IP-DO-VPS>:3333`; um proxy com TLS cobriria o frontend (porta 80) e a API (porta 3333).
 - Deploy contínuo via CI: o processo atual é manual (clone, `.env`, `up -d --build`); um pipeline poderia automatizar build, teste e deploy após merge na `main`.
