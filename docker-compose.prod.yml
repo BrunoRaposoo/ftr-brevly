@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: brevly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-brevly}
+      POSTGRES_DB: brevly
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U brevly -d brevly"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  server:
+    build: ./server
+    restart: unless-stopped
+    env_file: ./server/.env
+    environment:
+      DATABASE_URL: postgres://brevly:${POSTGRES_PASSWORD:-brevly}@postgres:5432/brevly
+    command: sh -c "node dist/db/migrate.js && node dist/server.js"
+    ports:
+      - "3333:3333"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_BACKEND_URL: ${VITE_BACKEND_URL:-http://localhost:3333}
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - server
+
+volumes:
+  postgres_data:

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createLink, deleteLink, incrementAccess, listLinks, resolveLink } from "./api";
+import { createLink, deleteLink, exportCsv, incrementAccess, listLinks, resolveLink } from "./api";
 
 describe("createLink", () => {
   afterEach(() => {
@@ -120,5 +120,29 @@ describe("deleteLink", () => {
   it("throws on non-ok response", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 }));
     await expect(deleteLink("1")).rejects.toThrow();
+  });
+});
+
+describe("exportCsv", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("fetches /links/export/csv and returns the public url", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ url: "https://pub.exemplo.com/abc.csv" }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const url = await exportCsv();
+
+    expect(fetchMock).toHaveBeenCalledWith("http://localhost:3333/links/export/csv");
+    expect(url).toBe("https://pub.exemplo.com/abc.csv");
+  });
+
+  it("throws on non-ok response", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+    await expect(exportCsv()).rejects.toThrow();
   });
 });

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LinksList } from "./LinksList";
@@ -35,11 +35,58 @@ describe("LinksList", () => {
     expect(await screen.findByText(/ainda não existem links cadastrados/i)).toBeInTheDocument();
   });
 
-  it("renders a disabled export csv button in the header (T6)", async () => {
+  it("enables the export csv button (T6)", async () => {
     vi.spyOn(api, "listLinks").mockResolvedValue({ data: [], total: 0, page: 1, pageSize: 4, totalPages: 1 });
     renderList();
     const exportBtn = await screen.findByRole("button", { name: /exportar csv/i });
+    expect(exportBtn).toBeEnabled();
+  });
+
+  it("calls the export when clicking the button (T6)", async () => {
+    vi.spyOn(api, "listLinks").mockResolvedValue({ data: [], total: 0, page: 1, pageSize: 4, totalPages: 1 });
+    const exportSpy = vi.spyOn(api, "exportCsv").mockResolvedValue("https://pub.exemplo.com/abc.csv");
+    vi.spyOn(window, "open").mockReturnValue(null);
+    const user = userEvent.setup();
+
+    renderList();
+    const exportBtn = await screen.findByRole("button", { name: /exportar csv/i });
+    await user.click(exportBtn);
+
+    expect(exportSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables the export button while exporting (T6)", async () => {
+    vi.spyOn(api, "listLinks").mockResolvedValue({ data: [], total: 0, page: 1, pageSize: 4, totalPages: 1 });
+    let resolveExport!: (value: string) => void;
+    vi.spyOn(api, "exportCsv").mockReturnValue(
+      new Promise<string>((resolve) => {
+        resolveExport = resolve;
+      })
+    );
+    vi.spyOn(window, "open").mockReturnValue(null);
+    const user = userEvent.setup();
+
+    renderList();
+    const exportBtn = await screen.findByRole("button", { name: /exportar csv/i });
+    await user.click(exportBtn);
+
     expect(exportBtn).toBeDisabled();
+
+    await act(async () => {
+      resolveExport("https://pub.exemplo.com/abc.csv");
+    });
+  });
+
+  it("shows an error message when the export fails (T6)", async () => {
+    vi.spyOn(api, "listLinks").mockResolvedValue({ data: [], total: 0, page: 1, pageSize: 4, totalPages: 1 });
+    vi.spyOn(api, "exportCsv").mockRejectedValue(new Error("boom"));
+    const user = userEvent.setup();
+
+    renderList();
+    const exportBtn = await screen.findByRole("button", { name: /exportar csv/i });
+    await user.click(exportBtn);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/falha ao exportar csv/i);
   });
 
   it("renders the link rows", async () => {

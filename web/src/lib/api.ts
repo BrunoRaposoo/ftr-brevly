@@ -71,3 +71,12 @@ export async function deleteLink(id: string): Promise<void> {
     throw new Error("Falha ao excluir link");
   }
 }
+
+export async function exportCsv(): Promise<string> {
+  const res = await fetch(`${BACKEND_URL}/links/export/csv`);
+  if (!res.ok) {
+    throw new Error("Falha ao exportar CSV");
+  }
+  const body = (await res.json()) as { url: string };
+  return body.url;
+}
