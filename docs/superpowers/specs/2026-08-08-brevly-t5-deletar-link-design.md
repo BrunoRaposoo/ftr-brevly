@@ -44,7 +44,7 @@ Permitir excluir um link encurtado: o usuário clica no botão de excluir (Trash
 
 ### `web/src/components/ui/Modal.tsx` + `Modal.test.tsx` (primitivo reutilizável)
 
-- Props: `open: boolean`, `onClose: () => void`, `title: string`, `children`.
+- Props: `open: boolean`, `onClose: () => void`, `ariaLabel: string`, `children` — o conteúdo (título, ícone e ações) é renderizado pelo consumidor; `ConfirmDialog` monta o próprio header com o ícone `Warning` acima do título.
 - Backdrop fixo escurecido + painel `bg-surface`, radius 8, padding 24–32, `max-w` ~400, centralizado.
 - `role="dialog"` + `aria-modal`.
 - **ESC** fecha; **clique no backdrop** fecha; foco inicial no primeiro elemento interativo.
