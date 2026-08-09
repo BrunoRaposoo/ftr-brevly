@@ -25,6 +25,11 @@ describe("Button", () => {
     expect(btn.className).toContain("text-white");
   });
 
+  it("renders with a pointer cursor", () => {
+    render(<Button>Encurtar link</Button>);
+    expect(screen.getByRole("button", { name: /encurtar link/i }).className).toContain("cursor-pointer");
+  });
+
   it("is disabled when disabled", () => {
     render(<Button disabled>Salvar</Button>);
     expect(screen.getByRole("button")).toBeDisabled();
