@@ -128,4 +128,13 @@ describe("LinkCard", () => {
     await user.click(screen.getByRole("button", { name: /excluir link/i }));
     expect(reset).toHaveBeenCalled();
   });
+
+  it("disables the dialog buttons while the delete is pending", async () => {
+    const user = userEvent.setup();
+    mockUseDeleteLink({ isPending: true });
+    render(<LinkCard link={link} />);
+    await user.click(screen.getByRole("button", { name: /excluir link/i }));
+    expect(screen.getByRole("button", { name: /cancelar/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^excluir$/i })).toBeDisabled();
+  });
 });
