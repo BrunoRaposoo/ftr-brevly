@@ -1,3 +1,5 @@
 export { Button } from "./Button";
-export { Input } from "./Input";
+export { ConfirmDialog } from "./ConfirmDialog";
 export { IconButton } from "./IconButton";
+export { Input } from "./Input";
+export { Modal } from "./Modal";

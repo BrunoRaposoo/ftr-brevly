@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Trash } from "@phosphor-icons/react";
 import { IconButton } from "./ui/IconButton";
+import { ConfirmDialog } from "./ui/ConfirmDialog";
+import { useDeleteLink } from "../hooks/useDeleteLink";
 
 export interface LinkCardProps {
   link: {
@@ -13,7 +15,9 @@ export interface LinkCardProps {
 
 export function LinkCard({ link }: LinkCardProps) {
   const [copied, setCopied] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { mutate, isPending, isError, error, reset } = useDeleteLink();
 
   useEffect(() => {
     return () => {
@@ -26,6 +30,17 @@ export function LinkCard({ link }: LinkCardProps) {
     setCopied(true);
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => setCopied(false), 1500);
+  }
+
+  function handleOpenConfirm() {
+    reset();
+    setConfirmOpen(true);
+  }
+
+  function handleDelete() {
+    mutate(link.id, {
+      onSuccess: () => setConfirmOpen(false),
+    });
   }
 
   return (
@@ -45,10 +60,21 @@ export function LinkCard({ link }: LinkCardProps) {
         >
           {copied ? <Check size={16} /> : <Copy size={16} />}
         </IconButton>
-        <IconButton aria-label="Excluir link" disabled>
+        <IconButton aria-label="Excluir link" onClick={handleOpenConfirm}>
           <Trash size={16} />
         </IconButton>
       </div>
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Excluir link"
+        message={`Deseja excluir ${link.shortUrl}?`}
+        confirmLabel="Excluir"
+        cancelLabel="Cancelar"
+        isLoading={isPending}
+        error={isError ? (error?.message ?? null) : null}
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </div>
   );
 }

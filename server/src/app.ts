@@ -16,6 +16,7 @@ export function buildApp(opts: AppOptions = {}): FastifyInstance {
 
   app.register(cors, {
     origin: FRONTEND_ORIGIN,
+    methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE"],
   });
 
   app.get("/health", async () => ({ status: "ok" }));

@@ -17,6 +17,10 @@ describe("design tokens", () => {
     expect(css).toContain("--color-error: #b12c4d");
   });
 
+  it("defines the error hover color for destructive buttons", () => {
+    expect(css).toContain("--color-error-hover: #8f2343");
+  });
+
   it("loads Open Sans and Quicksand", () => {
     expect(fonts).toContain("Open+Sans");
     expect(fonts).toContain("Quicksand");

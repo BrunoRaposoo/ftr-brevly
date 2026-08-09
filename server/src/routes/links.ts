@@ -79,4 +79,17 @@ export function linksRoutes(app: FastifyInstance, opts: { db: Db }): void {
     }
     return row;
   });
+
+  app.delete("/links/:id", async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const parsed = idSchema.safeParse(id);
+    if (!parsed.success) {
+      return reply.status(400).send({ error: "ID inválido" });
+    }
+    const [row] = await opts.db.delete(links).where(eq(links.id, parsed.data)).returning({ id: links.id });
+    if (!row) {
+      return reply.status(404).send({ error: "Link não encontrado" });
+    }
+    return reply.status(204).send();
+  });
 }

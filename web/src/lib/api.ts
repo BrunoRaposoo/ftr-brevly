@@ -64,3 +64,10 @@ export async function incrementAccess(id: string): Promise<IncrementAccessRespon
   }
   return res.json();
 }
+
+export async function deleteLink(id: string): Promise<void> {
+  const res = await fetch(`${BACKEND_URL}/links/${id}`, { method: "DELETE" });
+  if (!res.ok) {
+    throw new Error("Falha ao excluir link");
+  }
+}
