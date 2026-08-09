@@ -2,6 +2,8 @@ FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm install
+ARG VITE_BACKEND_URL=http://localhost:3333
+ENV VITE_BACKEND_URL=$VITE_BACKEND_URL
 COPY . .
 RUN npm run build
 
