@@ -40,11 +40,20 @@ describe("ConfirmDialog", () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
-  it("disables the confirm button and shows a spinner while loading", () => {
+  it("disables both buttons and shows a spinner while loading", () => {
     render(<ConfirmDialog {...baseProps} isLoading />);
+    expect(screen.getByRole("button", { name: /cancelar/i })).toBeDisabled();
     const btn = screen.getByRole("button", { name: /^excluir$/i });
     expect(btn).toBeDisabled();
     expect(btn.querySelector(".animate-spin")).not.toBeNull();
+  });
+
+  it("does not dismiss the dialog while loading", async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+    render(<ConfirmDialog {...baseProps} isLoading onCancel={onCancel} />);
+    await user.keyboard("{Escape}");
+    expect(onCancel).not.toHaveBeenCalled();
   });
 
   it("shows the error message", () => {
