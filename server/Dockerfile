@@ -15,6 +15,7 @@ RUN npm prune --omit=dev
 FROM base AS release
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/drizzle ./drizzle
 COPY --from=build /app/package.json ./package.json
 EXPOSE 3333
 CMD ["node", "dist/server.js"]
