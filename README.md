@@ -233,6 +233,32 @@ docker compose -f docker-compose.prod.yml up -d --build
 
 As migrations rodam automaticamente no start do `server`. Guia completo de build, variáveis de ambiente e deploy: **[docs/devops.md](docs/devops.md)**.
 
+### Boas práticas de imagem (Docker)
+
+As imagens (`web/Dockerfile` e `server/Dockerfile`) seguem as boas práticas de mercado:
+
+| Prática | Aplicação |
+|---|---|
+| **Multi-stage build** | `build` (instala deps + compila) → `release` (só o necessário) |
+| **Imagem base pinada** | `node:24.14.1-alpine`, `nginx:1.27.4-alpine`, `postgres:16.9-alpine` |
+| **`npm ci` reprodutível** | instalação determinística a partir do `package-lock.json` |
+| **`--ignore-scripts`** | nenhum script de dependência roda durante o build |
+| **Non-root** | `USER node` (server) e `USER nginx` (web) |
+| **`HEALTHCHECK`** | `GET /health` (server) e `GET /` (web) |
+| **Deps de produção enxutas** | `npm ci --omit=dev` no stage de release |
+| **Camadas em cache** | `package.json`/lock copiados antes do código-fonte |
+| **`.dockerignore`** | contexto de build reduzido (testes, docs, git) |
+| **Sem segredos** | `.env` excluído; variáveis via `env_file`/`environment` |
+| **OCI `LABEL`** | metadados da imagem (`source`, `description`, `title`) |
+| **`STOPSIGNAL SIGQUIT`** | encerramento gracioso do nginx |
+
+Para buildar e testar as imagens localmente:
+
+```bash
+docker build -t brevly-server ./server
+docker build -t brevly-web ./web
+```
+
 ---
 
 ## CI/CD

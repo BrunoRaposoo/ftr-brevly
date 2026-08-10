@@ -55,8 +55,9 @@ O serviço `server` lê as variáveis de `server/.env` via `env_file: ./server/.
 | `CLOUDFLARE_PUBLIC_URL` | `server/.env` | Domínio público do bucket (URL base do download). | exigida para o R2 |
 | `POSTGRES_PASSWORD` | raiz do repo (`.env`) ou shell | Senha do `postgres` no compose. | default `brevly` — recomenda-se trocar em produção |
 | `VITE_BACKEND_URL` | raiz do repo (`.env`) ou shell | Build arg do `web` no compose; base da API embutida no bundle. | default `http://localhost:3333` — em produção deve ser `http://<IP-DO-VPS>:3333` |
+| `VITE_FRONTEND_URL` | raiz do repo (`.env`) ou shell | Origem CORS permitida pela API e base das short URLs no compose. Sobrescreve o valor de `server/.env` quando definido. | default `http://localhost` — em produção deve ser `http://<IP-DO-VPS>` |
 
-Atenção ao comportamento do compose: o bloco `environment` do serviço **tem precedência sobre o `env_file`**. No `docker-compose.prod.yml`, o `server` define `DATABASE_URL` como `postgres://brevly:${POSTGRES_PASSWORD:-brevly}@postgres:5432/brevly`, sobrescrevendo qualquer valor vindo de `server/.env` — por isso o arquivo não deve ser editado nesse campo.
+Atenção ao comportamento do compose: o bloco `environment` do serviço **tem precedência sobre o `env_file`**. No `docker-compose.prod.yml`, o `server` define `DATABASE_URL` como `postgres://brevly:${POSTGRES_PASSWORD:-brevly}@postgres:5432/brevly`, sobrescrevendo qualquer valor vindo de `server/.env` — por isso o arquivo não deve ser editado nesse campo. O mesmo vale para `VITE_FRONTEND_URL`, agora definido no `environment` do `server` (default `http://localhost`) — o CORS da API usa esse valor.
 
 ## Ambiente R2 (Cloudflare)
 
@@ -91,12 +92,13 @@ cp server/.env.example server/.env
 cat > .env <<'EOF'
 POSTGRES_PASSWORD=SUA_SENHA_FORTE
 VITE_BACKEND_URL=http://IP-DO-VPS:3333
+VITE_FRONTEND_URL=http://IP-DO-VPS
 EOF
 
 # 4. subir os serviços (build + start)
 docker compose -f docker-compose.prod.yml up -d --build
 
-# 5. verificar o estado dos serviços
+# 5. verificar o estado dos serviços (healthchecks: postgres, server e web)
 docker compose -f docker-compose.prod.yml ps
 
 # 6. acompanhar os logs do server
