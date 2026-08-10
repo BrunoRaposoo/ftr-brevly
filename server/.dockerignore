@@ -1,5 +1,14 @@
 node_modules
 dist
-.env
 coverage
+.env
+.env.*.local
 *.log
+*.md
+.git
+.gitignore
+.github
+docs
+.worktrees
+src/**/*.test.ts
+src/test
